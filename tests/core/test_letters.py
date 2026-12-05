@@ -1,0 +1,186 @@
+"""Letters: each place quotes its own law, and nothing beyond what the law says."""
+
+import email
+import email.policy
+from pathlib import Path
+
+from brokerbane.core import laws, person, replies, roster, templates, tracker
+
+from .support import FdbCase
+
+
+class LetterTests(FdbCase):
+    def test_each_place_gets_its_own_law_and_the_letter_carries_no_street_address(self):
+        cites = {'california': '1798.105', 'us_other': 'my state of residence', 'quebec': 'section 28.1', 'canada_other': 'Principle 4.3.8', 'eu': 'Article 17(1) of the General Data Protection Regulation',
+                 'uk': 'UK General Data Protection Regulation', 'brazil': 'Law No. 13,709/2018', 'australia': 'Australian Privacy Principle 7.6',
+                 'switzerland': 'Article 30 paragraph 2 letter b', 'mexico': 'Article 24 of Mexico', 'south_africa': 'section 11(3)(b)', 'japan': 'Article 27, paragraph (2)',
+                 'chile': 'Law No. 19.628', 'argentina': 'Law No. 25,326', 'colombia': 'Law 1581 of 2012', 'ecuador': 'Organic Law on Personal Data Protection',
+                 'peru': 'Law No. 29733', 'uruguay': 'Law No. 18,331', 'israel': 'section 17F(b)', 'india': 'section 12(3)', 'other': 'your privacy policy'}
+        for place, cite in cites.items():
+            state = {'profile': None, 'brokers': {}, 'requests': {}}
+            person.set_profile(state, 'Avery Exampleton', 'avery@example.com', 'Sampleville', 'CA', 'USA', place)
+            roster.add_broker(state, 'Example Broker', 'privacy@broker.example.com')
+            request = tracker.prepare(state)[0]
+            self.assertIn(cite, request['body'], place)
+            self.assertIn('This is my own request', request['body'])
+            self.assertIn('Full legal name: Avery Exampleton', request['body'])
+            self.assertIn('Location (no street address): Sampleville, CA, USA', request['body'])
+            self.assertIn(request['ref'], request['subject'])
+            self.assertTrue(Path(request['draft']).exists())
+        self.assertEqual(set(laws.PLACES[p][1] for p in laws.PLACES), set(laws.LAW_TEXT), 'every place has a letter')
+        self.assertEqual(set(laws.LAW_TEXT), set(laws.DEADLINE_DAYS) & set(laws.REGULATOR) & set(laws.LAW_NAME))
+
+    def test_a_draft_opens_as_plain_text_in_any_mail_program(self):
+        # Issue 53: a draft written as quoted-printable broke its long lines with "=", and a mail program that misread
+        # those breaks showed "eras=re" and "=rticle". A draft is plain text, so every program shows each sentence whole.
+        person.set_profile(self.state, 'Zoë Exampleton', 'zoe@example.com', 'Sampleville', '', 'Germany', 'eu')
+        roster.add_broker(self.state, 'Example Broker', 'privacy@broker.example.com')
+        request = tracker.prepare(self.state)[0]
+        raw = Path(request['draft']).read_bytes()
+        self.assertIn(laws.LAW_TEXT[laws.PLACES['eu'][1]].encode('utf-8'), raw)
+        self.assertIn('Full legal name: Zoë Exampleton'.encode('utf-8'), raw)
+        self.assertEqual(email.message_from_bytes(raw, policy=email.policy.default).get_content().rstrip('\n'), request['body'])
+
+    def test_optional_location_components_are_independent_in_letters(self):
+        profile = {'name': 'Avery Exampleton', 'email': 'avery@example.com'}
+        self.assertFalse(any(line.startswith('  Location') for line in templates.details(profile)))
+        for fields, expected in (({'country': 'Singapore'}, 'Singapore'),
+                                 ({'city': 'Truro', 'region': 'Cornwall', 'country': 'UK'}, 'Truro, Cornwall, UK'),
+                                 ({'city': '横浜市', 'country': '日本'}, '横浜市, 日本')):
+            self.assertEqual(templates.details(dict(profile, **fields))[-1], '  Location (no street address): ' + expected)
+
+    def test_a_request_with_no_law_behind_it_never_threatens_a_complaint(self):
+        request = self.sent_request('other')
+        replies.read_reply(self.state, request['ref'], 'Your request has been denied.')
+        tracker.mark_sent(self.state, [request['ref']])
+        again = replies.read_reply(self.state, request['ref'], 'Your request has been denied.')
+        self.assertIsNone(again['answer'])
+        self.assertIn('no complaint route configured', again['meaning'])
+
+    def test_brazil_gets_its_own_law_and_no_deadline_is_claimed_that_the_law_does_not_set(self):
+        self.assertEqual(laws.PLACES['brazil'], ('Brazil', 'lgpd'))
+        self.assertEqual(list(laws.PLACES)[-1], 'other', 'the catch-all stays last')
+        request = self.sent_request('brazil')
+        for words in ('item IV', 'item VI', 'item IX', 'item VII', 'paragraph 2 of Article 18'):
+            self.assertIn(words, request['body'])
+        self.assertNotRegex(request['body'], r'within \d+ days|fifteen days|15 days', 'the law fixes no time for deletion, so the letter claims none')
+        replies.read_reply(self.state, request['ref'], 'Your request has been denied.')
+        tracker.mark_sent(self.state, [request['ref']])  # the answer went out; they refused again
+        notice = replies.read_reply(self.state, request['ref'], 'Your request has been denied.')['answer']
+        self.assertIn('Autoridade Nacional de Proteção de Dados (ANPD)', notice['body'])
+        self.assertIn('gov.br/anpd', laws.REGULATOR['lgpd'][1])
+        self.assertIn('edpb.europa.eu', laws.REGULATOR['gdpr'][1])
+
+    def test_australia_quotes_the_rights_it_has_and_claims_no_right_to_erasure_it_lacks(self):
+        self.assertEqual(laws.PLACES['australia'], ('Australia', 'au_privacy'))
+        self.assertEqual(list(laws.PLACES)[-1], 'other', 'the catch-all stays last')
+        request = self.sent_request('australia')
+        for words in ('Privacy Act 1988 (Cth)', 'APP 7.7', 'free of charge', 'source of my personal information', 'section 6D(4)', 'APP 11.2', 'section 5B'):
+            self.assertIn(words, request['body'])
+        self.assertNotRegex(request['body'].lower(), r'right to (erasure|be forgotten|deletion)', 'Australian law gives no general right to erasure, so the letter claims none')
+        self.assertEqual(laws.DEADLINE_DAYS['au_privacy'], 30)
+        replies.read_reply(self.state, request['ref'], 'Your request has been denied.')
+        tracker.mark_sent(self.state, [request['ref']])  # the answer went out; they refused again
+        notice = replies.read_reply(self.state, request['ref'], 'Your request has been denied.')['answer']
+        self.assertIn('Office of the Australian Information Commissioner (OAIC)', notice['body'])
+        self.assertIn('oaic.gov.au/privacy/privacy-complaints', laws.REGULATOR['au_privacy'][1])
+        person.set_profile(self.state, 'Sample Person', 'sample@example.com', 'Town', '', '', 'australia')
+        steps = person.more(self.state)
+        self.assertTrue(any('donotcall.gov.au' in step for step in steps) and any('idcare.org' in step for step in steps))
+        self.assertTrue(all('National Do Not Call Registry' not in step and 'FTC' not in step for step in steps), 'no US advice for Australians')
+
+    def test_switzerland_and_mexico_quote_their_own_law_and_the_eea_shares_the_gdpr(self):
+        self.assertEqual((laws.PLACES['switzerland'], laws.PLACES['mexico']), (('Switzerland', 'fadp'), ('Mexico', 'lfpdppp')))
+        self.assertEqual(list(laws.PLACES)[-1], 'other', 'the catch-all stays last')
+        self.assertTrue(all(country in laws.PLACES['eu'][0] for country in ('Norway', 'Iceland', 'Liechtenstein')), 'the GDPR applies in the whole EEA')
+        swiss = self.sent_request('switzerland')
+        for words in ('Federal Act on Data Protection', 'Article 30 paragraph 2 letter b', 'Article 32 paragraph 2', 'Article 25 paragraph 6', 'within 30 days', 'Article 3'):
+            self.assertIn(words, swiss['body'])
+        self.assertNotIn('General Data Protection Regulation', swiss['body'], 'Swiss law is the FADP, not the GDPR')
+        self.assertIn('edoeb.admin.ch/en/report-form-data-subjects', laws.REGULATOR['fadp'][1])
+        mexico = self.sent_request('mexico')
+        for words in ('Article 24', 'Article 7', 'twenty business days', 'fifteen business days', 'Article 34', 'Article 28'):
+            self.assertIn(words, mexico['body'])
+        self.assertNotRegex(mexico['body'], r'\b(20|twenty|15|fifteen) days', 'the law counts business days (Article 2), so the letter never says plain days')
+        self.assertNotRegex(mexico['body'].lower(), r'attach|enclos|copy of my (id|passport)', 'the letter offers no identity document; the company has to ask')
+        self.assertNotIn('INAI', mexico['body'], 'the 2025 law gave the INAI\'s role to the Secretaría')
+        self.assertNotIn('General Data Protection Regulation', mexico['body'])
+        replies.read_reply(self.state, mexico['ref'], 'Your request has been denied.')
+        tracker.mark_sent(self.state, [mexico['ref']])  # the answer went out; they refused again
+        notice = replies.read_reply(self.state, mexico['ref'], 'Your request has been denied.')['answer']
+        self.assertIn('Secretaría Anticorrupción y Buen Gobierno', notice['body'])
+        self.assertEqual((laws.DEADLINE_DAYS['fadp'], laws.DEADLINE_DAYS['lfpdppp']), (30, 30))
+
+    def test_south_africa_and_japan_quote_the_rights_they_have_and_no_deadline_their_law_does_not_set(self):
+        self.assertEqual((laws.PLACES['south_africa'], laws.PLACES['japan']), (('South Africa', 'popia'), ('Japan', 'appi')))
+        self.assertEqual(list(laws.PLACES)[-1], 'other', 'the catch-all stays last')
+        south_africa = self.sent_request('south_africa')
+        for words in ('Protection of Personal Information Act, 2013', 'section 11(3)(b)', 'section 11(4)', 'section 11(2)(b)', 'section 24(1)', 'as soon as reasonably practicable'):
+            self.assertIn(words, south_africa['body'])
+        japan = self.sent_request('japan')
+        for words in ('Act No. 57 of 2003', 'Article 27, paragraph (2)', 'Article 35, paragraph (5)', 'without delay', 'Article 37'):
+            self.assertIn(words, japan['body'])
+        for body in (south_africa['body'], japan['body']):
+            self.assertNotRegex(body, r'within (one month|\d+ days)', 'neither law fixes a number of days, so neither letter claims one')
+            self.assertNotIn('General Data Protection Regulation', body)
+        self.assertIn('eservices.inforegulator.org.za', laws.REGULATOR['popia'][1])
+        self.assertIn('two weeks', laws.REGULATOR['appi'][1], 'Article 39: a court case can start two weeks after the request arrives')
+
+    def test_south_america_quotes_each_countrys_own_law_and_never_offers_an_id(self):
+        cases = {'argentina': ('Law No. 25,326', 'Article 27, paragraph 3', 'Article 16', 'five business days', 'Decree 1558/2001'),
+                 'colombia': ('Law 1581 of 2012', 'Decree 1377 of 2013', 'Article 15', 'fifteen business days', 'letters b) and c)'),
+                 'ecuador': ('Organic Law on Personal Data Protection', 'Article 16, item 2', 'Article 15, item 6', 'fifteen days', 'Article 12, item 6'),
+                 'peru': ('Law No. 29733', 'Article 26.5', '016-2024-JUS', 'ten business days', 'Article 21'),
+                 'uruguay': ('Law No. 18,331', 'Article 21', 'Article 15', 'five business days')}
+        for place, words in cases.items():
+            body = self.sent_request(place)['body']
+            for word in words:
+                self.assertIn(word, body, place)
+            self.assertNotIn('General Data Protection Regulation', body, place)
+            self.assertNotRegex(body.lower(), r'attach|enclos|copy of my|identity document', place + ': the letter offers no identity document')
+        for place in ('argentina', 'uruguay'):
+            self.assertNotIn('Article 14', self.sent_request(place)['body'], 'access under Article 14 needs an identity document first, so the letter does not ask for it')
+        routes = {'ley_25326': 'denunciar-incumplimientos', 'ley_1581': 'contactenos@sic.gov.co', 'lopdp_ec': 'servicios.spdp.gob.ec/denuncia',
+                  'ley_29733': 'Article 63', 'ley_18331': 'denuncias-unidad-reguladora'}
+        for law, route in routes.items():
+            self.assertIn(route, laws.REGULATOR[law][1], law)
+
+    def test_chile_quotes_the_law_in_force_and_israel_the_direct_mailing_demand(self):
+        self.assertEqual((laws.PLACES['chile'], laws.PLACES['israel']), (('Chile', 'ley_19628'), ('Israel', 'il_privacy')))
+        self.assertEqual(list(laws.PLACES)[-1], 'other', 'the catch-all stays last')
+        chile = self.sent_request('chile')
+        for words in ('Law No. 19.628', 'Article 12', 'commercial communications', 'Article 3', 'Article 4', 'free of charge', 'two business days'):
+            self.assertIn(words, chile['body'])
+        self.assertNotIn('21.719', chile['body'], 'Law 21.855 moved the new law to 15 October 2027; the letter quotes the law in force')
+        self.assertIn('15 October 2027', laws.REGULATOR['ley_19628'][1])
+        israel = self.sent_request('israel')
+        for words in ('5741-1981', 'section 17F(b)', 'section 17F(c)', 'section 17F(e)', '30 days', 'section 13(b)', 'section 17B1(a)(2)'):
+            self.assertIn(words, israel['body'])
+        self.assertNotIn('section 14', israel['body'], 'section 14 needs the data to have been seen under section 13 first')
+        self.assertIn('ppa@justice.gov.il', laws.REGULATOR['il_privacy'][1])
+        for body in (chile['body'], israel['body']):
+            self.assertNotIn('General Data Protection Regulation', body)
+
+    def test_india_quotes_the_dpdp_act_and_says_plainly_when_the_right_starts(self):
+        self.assertEqual(laws.PLACES['india'], ('India', 'dpdp'))
+        self.assertEqual(list(laws.PLACES)[-1], 'other', 'the catch-all stays last')
+        request = self.sent_request('india')
+        for words in ('Digital Personal Data Protection Act, 2023', 'Act No. 22 of 2023', 'section 12(3)', 'section 6(4)', 'section 8(7)', 'section 13',
+                      'Digital Personal Data Protection Rules, 2025', 'rule 14(3)', 'within a period not exceeding ninety days', '13 May 2027',
+                      'erase my personal data now, without waiting for that date'):
+            self.assertIn(words, request['body'])
+        self.assertNotRegex(request['body'], r'within (one month|\d+ days)|thirty days', 'the Act fixes no time to erase, so the letter claims none')
+        self.assertNotRegex(request['body'].lower(), r'attach|enclos|copy of my|identity document', 'the letter offers no identity document')
+        self.assertNotIn('General Data Protection Regulation', request['body'])
+        self.assertEqual(laws.DEADLINE_DAYS['dpdp'], 30)
+        replies.read_reply(self.state, request['ref'], 'Your request has been denied.')
+        tracker.mark_sent(self.state, [request['ref']])  # the answer went out; they refused again
+        notice = replies.read_reply(self.state, request['ref'], 'Your request has been denied.')['answer']
+        self.assertIn('Data Protection Board of India', notice['body'])
+        self.assertIn('dpbi.gov.in', laws.REGULATOR['dpdp'][1])
+        self.assertIn('13 May 2027', laws.REGULATOR['dpdp'][1], 'the complaint and inquiry powers are not open before that date')
+
+    def test_complaint_advice_follows_the_regulators_own_rules(self):
+        self.assertIn('Data protection complaint', laws.REGULATOR['uk_gdpr'][1], 'since the Data (Use and Access) Act the ICO asks for the complaint made to the company')
+        for address in ('oipc.ab.ca', 'oipc.bc.ca'):
+            self.assertIn(address, laws.REGULATOR['pipeda'][1], 'the provincial Acts apply when the information never left Alberta or British Columbia')

@@ -1,0 +1,151 @@
+"""MCP, so an AI can do the boring part: JSON-RPC over stdin and stdout."""
+
+import json
+import sys
+
+from . import VERSION, context, errors, formcheck, inbound, laws, pages, person, records, registry, replies, roster, storage, tracker
+
+
+TOOLS = [
+    ('fdb_status', 'Where things stand: who the person is, how many brokers are known, how many letters are out and what came back.', {}, []),
+    ('fdb_setup', 'Save who the person is. Ask for their name, email and legal jurisdiction. Offer the optional fields; never guess any value. place is one of: ' + ', '.join(laws.PLACES) + '.',
+     {'name': 'Full legal name', 'email': 'Their own email address; brokers reply here, and letters are sent from it', 'email2': 'Optional second email brokers may also hold; leave out if none', 'city': 'Optional city, town, village or other locality', 'region': 'Optional county, state, province or other local equivalent, if applicable', 'country': 'Optional country or territory', 'place': 'Legal jurisdiction used for the request'},
+     ['name', 'email', 'place']),
+    ('fdb_import_brokers', 'Get the broker list: the California, Oregon and Texas data broker registries, companies reported and checked against their own pages, and big platforms.', {}, []),
+    ('fdb_add_broker', 'Add one broker by hand. Use only a privacy email address published on the broker\'s own site.', {'name': 'Broker name', 'email': 'Privacy email address', 'website': 'Website'}, ['name', 'email']),
+    ('fdb_find_brokers', 'Look through the broker list by name. Use it to show the person who is on the list before any letter is written.', {'text': 'Part of a broker name; leave out to see the first 50'}, []),
+    ('fdb_skip_brokers', 'Leave out every broker whose name contains the text, so it is never written to. The person decides who gets a letter. Set undo to "yes" to put them back. '
+     'Given a request reference instead: a first letter not yet sent leaves that broker out the same way; otherwise it sets aside the answer, reminder or notice waiting to go for that request, without recording it as sent. '
+     'When several wait for one request, the error lists them: ask the person which one to leave out and pass REF:LABEL.', {'text': 'Part of a broker name, or a request reference (REF:LABEL for one of several emails waiting for it)', 'undo': '"yes" to stop skipping them'}, ['text']),
+    ('fdb_write_letters', 'Write deletion and opt-out letters for brokers not yet asked. Returns each letter and its draft file. Sends nothing. Letters include the name and email address, plus any second email, locality, region and country or territory supplied.', {'limit': 'How many (default 20)', 'match': 'Only brokers whose name contains this text'}, []),
+    ('fdb_forms', 'For brokers that answered "use our form", or publish no email address: returns each broker\'s own form page and the exact values to enter. If you have a browser tool you may open the page and fill the fields while the person watches; the person completes any CAPTCHA and presses submit themselves. Enter only the values given. Never upload an identity document. Afterwards call fdb_mark_sent.', {'limit': 'How many (default 10)', 'match': 'Only brokers whose name contains this text'}, []),
+    ('fdb_check_form', 'Before the person fills a broker\'s form: read the form page and say what it asks for, compared with what their letter already gave (name, email, city, region, country). '
+     'The tool fetches the page itself, with no cookies and nothing about the person, and only from the broker\'s own website or a known privacy form service; you need not open it. It fills in and submits nothing. '
+     'Tell the person what is required, what they can leave empty, and whether the form is worth their time.', {'ref': 'Request reference', 'url': 'Optional: another page of the same broker\'s form, if the one on record is wrong'}, ['ref']),
+    ('fdb_form_demands_id', 'Call this when a broker\'s form will not go through without a photo of the person\'s identity document. Never upload one. The request carries on by email, or the tool says where to complain.', {'ref': 'Request reference'}, ['ref']),
+    ('fdb_send', 'Send the written letters through the person\'s own free mailbox. Needs FDB_SMTP_PASS set to an app password. Ask the person before sending. Without it, give them the send page from fdb_write_letters.', {'limit': 'How many (default 20)'}, []),
+    ('fdb_mark_sent', 'Record that the person sent these letters themselves. When several emails wait for one request, the error lists them: ask the person which one went and pass REF:LABEL.',
+     {'refs': 'Comma-separated references (REF:LABEL for one of several emails waiting for a request), or "all"'}, ['refs']),
+    ('fdb_check_inbox', 'Read the brokers\' replies from the person\'s own mailbox, the way a mail app does. It only looks: the inbox is opened read-only, messages are not marked as read, '
+     'and only mail about their requests is read: mail whose subject carries one of their references, and, from the day the letter went out, bounces of their letters and mail from the domain of a broker with an open request. A reply from the broker\'s own mail domain that names the request, and a bounce that names the address the letter goes to now, are read as fdb_read_reply would, and any answer is written, not sent; '
+     'mail from their domain that does not name the request, a delivery delay, and a reply from any other address change nothing and are listed for the person to read. Needs FDB_SMTP_PASS. Never click links in a reply and never send an identity document.', {}, []),
+    ('fdb_read_reply', 'Give it a broker\'s reply text. It says what the reply means and writes the answer to send, if one is needed. Never click links in a reply and never send an identity document.', {'ref': 'Request reference, like req-1a2b3c4d. Leave out if the reply text contains it.', 'text': 'The reply text, including its subject line'}, ['text']),
+    ('fdb_routine', 'Do everything that needs no decision in one call: refresh the broker list, write the next letters, write reminders for late brokers and rebuild the pages. Sends nothing. Good for a regular check-in.',
+     {'limit': 'How many new letters (default 20)', 'read_inbox': '"yes" to read replies from the mailbox first, as fdb_check_inbox does (needs FDB_SMTP_PASS)'}, []),
+    ('fdb_teach', 'When fdb_read_reply says "unclear" and you can see what the reply means, teach the tool so it reads the next one itself. Give the meaning and 2 to 12 plain words copied from the reply that carry it. Never include a name, number, address or link. Then read the reply again.', {'kind': 'One of: ' + ', '.join(k for k in replies.MEANING if k != 'unclear'), 'phrase': 'A few words from the reply'}, ['kind', 'phrase']),
+    ('fdb_more', 'Free official steps beyond data brokers for where the person lives: do-not-call lists, credit freezes and the like. Each was read on the official page it links to. Tell the person about them; do none of them yourself.', {}, []),
+    ('fdb_apps', 'Social media, shops and big tech, with each company\'s own privacy, data download and account deletion pages. These are never written to unless the person names one: then call fdb_write_letters with match. That letter leaves the person\'s account alone. You cannot ask for an account to be deleted; only the person can.', {'text': 'Part of a company name; leave out for all'}, []),
+    ('fdb_chase', 'Write reminders for brokers past their deadline, and list where to complain about the ones that refused twice.', {}, []),
+]
+
+
+def call_tool(name, args):
+    with storage.one_at_a_time():  # a scheduled "auto" and an AI at work never save over each other
+        return run_tool(name, args)
+
+
+def run_tool(name, args):
+    state = storage.load()
+    simple = {
+        'fdb_status': lambda: tracker.status(state), 'fdb_import_brokers': lambda: {**roster.load_brokers(state), 'credit': registry.REGISTRY_CREDIT},
+        'fdb_add_broker': lambda: {'added': roster.add_broker(state, args.get('name', ''), args.get('email', ''), args.get('website', ''))},
+        'fdb_find_brokers': lambda: roster.find_brokers(state, args.get('text', '')), 'fdb_form_demands_id': lambda: tracker.form_demands_id(state, args.get('ref', '')), 'fdb_check_form': lambda: formcheck.form_check(state, args.get('ref', ''), args.get('url', '')),
+        'fdb_skip_brokers': lambda: roster.skip_brokers(state, args.get('text', ''), str(args.get('undo', '')).strip().lower() in ('yes', 'true', '1')),
+        'fdb_mark_sent': lambda: {'marked_sent': tracker.record_sent(state, [r.strip() for r in str(args.get('refs', '')).split(',') if r.strip()])},
+        'fdb_read_reply': lambda: replies.read_reply(state, str(args.get('ref', '')).strip(), args.get('text', '')),
+        'fdb_routine': lambda: tracker.routine(state, int(args.get('limit') or 20), read=str(args.get('read_inbox', '')).strip().lower() in ('yes', 'true', '1')),
+        'fdb_more': lambda: {'steps': person.more(state)}, 'fdb_apps': lambda: {'platforms': roster.apps(state, args.get('text', ''))}, 'fdb_teach': lambda: replies.teach(state, str(args.get('kind', '')).strip(), args.get('phrase', '')),
+    }
+    if name in simple:
+        out = simple[name]()
+    elif name == 'fdb_chase':
+        out = tracker.chase(state)
+        out['send_page'] = pages.write_send_page(state)
+        if any(item.get('form') for item in out['reminders']):
+            out['forms_page'] = pages.write_forms_page(state)
+    elif name == 'fdb_setup':
+        out = dict(person.set_profile(state, args.get('name', ''), args.get('email', ''), args.get('city', ''), args.get('region', ''), args.get('country', ''), args.get('place', ''), args.get('email2', '')))
+        out['rewritten'] = tracker.redraft(state)  # letters not sent yet, written again with these details
+        if out['place'] == 'california':
+            out['tell_the_person'] = person.DROP_TIP
+    elif name == 'fdb_write_letters':
+        made = tracker.prepare(state, int(args.get('limit') or 20), args.get('match', ''))
+        out = {'written': len(made), 'letters': [{'ref': r['ref'], 'to': state['brokers'][r['broker']]['email'], 'broker': state['brokers'][r['broker']]['name'], 'subject': r['subject'], 'draft': r['draft']} for r in made],
+               'send_page': pages.write_send_page(state),
+               'next': 'The person opens send_page in a browser and clicks one button per letter (free, no setup), then you call fdb_mark_sent. Or use fdb_send if an app password is set.'}
+    elif name == 'fdb_forms':
+        tracker.prepare_forms(state, int(args.get('limit') or 10), args.get('match', ''))
+        profile = person.need_profile(state)
+        out = {'forms': [{'ref': r['ref'], 'broker': state['brokers'][r['broker']]['name'], 'form_page': formcheck.request_form(state, r), **({'what_it_asks': r['form_check']['meaning']} if r.get('form_check') else {}),
+                          'enter': {**{key: profile[key] for key in ('name', 'email', 'email2', 'city', 'region', 'country') if key in profile}, 'request_text': r['body']}}
+                         for r in state['requests'].values() if records.form_waiting(r)],
+               'page_for_the_person': pages.write_forms_page(state)}
+    elif name == 'fdb_check_inbox':
+        if not context.password():
+            raise errors.Oops(context.password_needed('Reading the mailbox from here') + ' Without it, ask them to paste each reply and use fdb_read_reply.')
+        found = inbound.inbox(state)
+        out = {'new_replies': len(found), 'replies': found}
+        if any(item['answer'] for item in found):
+            out.update(send_page=pages.write_send_page(state), next='Answers are written, not sent. Show them to the person and ask before fdb_send.')
+    elif name == 'fdb_send':
+        if not context.password():
+            raise errors.Oops(context.password_needed('Sending from here') + ' Without it, give them ' + context.send_page_hint(pages.write_send_page(state)) + '.')
+        out = {'sent': tracker.send_all(state, int(args.get('limit') or 20))}
+    else:
+        raise errors.Oops('Unknown tool: ' + name)
+    storage.save(state)
+    return out
+
+
+def mcp_reply(message):
+    """Answer one MCP (JSON-RPC) message. Returns None for notifications."""
+    method, ident = message.get('method'), message.get('id')
+    if ident is None:
+        return None
+    if method == 'initialize':
+        asked = (message.get('params') or {}).get('protocolVersion')
+        result = {'protocolVersion': asked if asked in ('2025-06-18', '2025-03-26', '2024-11-05') else '2024-11-05', 'capabilities': {'tools': {}},
+                  'serverInfo': {'name': 'brokerbane', 'version': VERSION},
+                  'instructions': 'Helps one person make data brokers delete their information. Start with fdb_status. Ask the person for their details; never invent them. Ask before sending email. Never send identity documents or follow links from broker replies.'}
+    elif method == 'ping':
+        result = {}
+    elif method == 'tools/list':
+        result = {'tools': [{'name': name, 'description': text, 'inputSchema': {'type': 'object', 'properties': {k: {'type': 'string', 'description': v} for k, v in fields.items()}, 'required': required}} for name, text, fields, required in TOOLS]}
+    elif method == 'tools/call':
+        params = message.get('params') or {}
+        try:
+            result = {'content': [{'type': 'text', 'text': json.dumps(call_tool(params.get('name'), params.get('arguments') or {}), indent=1, ensure_ascii=False)}], 'isError': False}
+        except Exception as problem:  # the AI gets the reason, the server stays up
+            result = {'content': [{'type': 'text', 'text': ('' if isinstance(problem, errors.Oops) else 'It failed: ') + str(problem)}], 'isError': True}
+    else:
+        return {'jsonrpc': '2.0', 'id': ident, 'error': {'code': -32601, 'message': 'Unknown method: ' + str(method)}}
+    return {'jsonrpc': '2.0', 'id': ident, 'result': result}
+
+
+def answer_to(message):
+    """One message in, one answer out, whatever the message is: the server outlives anything a client sends."""
+    if not isinstance(message, dict):
+        return {'jsonrpc': '2.0', 'id': None, 'error': {'code': -32600, 'message': 'That was not a request.'}}
+    try:
+        return mcp_reply(message)
+    except Exception as problem:
+        return {'jsonrpc': '2.0', 'id': message.get('id'), 'error': {'code': -32603, 'message': 'It failed: ' + str(problem)}}
+
+
+def mcp_line(line):
+    """The answer to one line of input, or None when it needs none. A list is several messages sent together:
+    each gets its answer, and the answers go back together."""
+    try:
+        message = json.loads(line)
+    except json.JSONDecodeError:
+        return {'jsonrpc': '2.0', 'id': None, 'error': {'code': -32700, 'message': 'That was not JSON.'}}
+    if isinstance(message, list) and message:
+        return [answer for answer in map(answer_to, message) if answer is not None] or None
+    return answer_to(message)
+
+
+def mcp_serve():
+    for line in filter(None, map(str.strip, sys.stdin)):
+        answer = mcp_line(line)
+        if answer is not None:
+            print(json.dumps(answer), flush=True)

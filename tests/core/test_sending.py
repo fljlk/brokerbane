@@ -1,0 +1,188 @@
+"""Sending: the send page, drafts, and SMTP through a stand-in server."""
+
+import contextlib
+import getpass
+import io
+import os
+import ssl
+import urllib.parse
+from pathlib import Path
+from unittest import mock
+
+from brokerbane.core import commands, errors, laws, outbound, pages, person, roster, storage, templates, tracker
+
+from .support import FdbCase, REGISTRY
+
+
+class SendingTests(FdbCase):
+    def test_the_pages_never_offer_a_letter_that_went_out(self):
+        self.person('california')
+        letters = tracker.prepare(self.state, 3)
+        self.state['brokers']['form-a'] = {'name': 'Alpha Forms Inc', 'email': '', 'website': 'https://form-a.example.com'}
+        sheet = tracker.prepare_forms(self.state, 1)[0]
+        send_page, forms_page = Path(pages.write_send_page(self.state)), Path(pages.write_forms_page(self.state))
+        self.assertIn(letters[0]['ref'], send_page.read_text(encoding='utf-8'))
+        # Sent by the tool, or by hand and marked: the pages already written follow without being asked.
+        tracker.mark_sent(self.state, [letters[0]['ref'], sheet['ref']])
+        storage.save(self.state)
+        self.assertNotIn(letters[0]['ref'], send_page.read_text(encoding='utf-8'), 'a letter that went out is not offered again')
+        self.assertIn(letters[1]['ref'], send_page.read_text(encoding='utf-8'))
+        self.assertNotIn(sheet['ref'], forms_page.read_text(encoding='utf-8'))
+        # A person who never opened a page does not get one.
+        send_page.unlink()
+        storage.save(self.state)
+        self.assertFalse(send_page.exists())
+
+    def test_the_send_page_needs_no_password_and_escapes_what_brokers_put_in_their_names(self):
+        person.set_profile(self.state, 'Avery Exampleton', 'avery@example.com', '', '', '', 'uk')
+        roster.add_broker(self.state, 'Bad <script>alert(1)</script> Broker', 'privacy@broker.example.com')
+        tracker.prepare(self.state)
+        page = Path(pages.write_send_page(self.state)).read_text(encoding='utf-8')
+        self.assertNotIn('<script>alert(1)', page)
+        self.assertIn('href="mailto:privacy%40broker.example.com?subject=', page)
+        self.assertIn('https://mail.google.com/mail/?view=cm', page)
+        self.assertIn('Copy letter', page)
+        self.assertIn('background:#fff;color:#000', page, 'readable in a dark-themed browser too')
+
+    def test_free_mailboxes_are_recognised_and_sending_without_a_known_server_explains_itself(self):
+        self.assertEqual(outbound.smtp_host({'email': 'someone@gmail.com'}), 'smtp.gmail.com')
+        self.assertEqual(outbound.smtp_host({'email': 'someone@unknown.example.org'}), '')
+        self.person()
+        tracker.prepare(self.state, 1)
+        with self.assertRaises(errors.Oops) as caught:
+            tracker.send_all(self.state)
+        self.assertIn('example.com', str(caught.exception), 'says which address it has no server for (issue #44)')
+        self.assertIn('FDB_SMTP_HOST', str(caught.exception))
+        self.assertNotIn('paste it when asked', str(caught.exception), 'never tells someone who just ran "send" to run "send"')
+
+    def test_send_asks_for_the_server_of_a_provider_it_does_not_know(self):
+        """Issue #44: "send" printed its help and stopped for any address outside the few providers it knows."""
+        person.set_profile(self.state, 'Avery Exampleton', 'avery@example.org', '', '', '', 'other')
+        roster.import_registry(self.state, REGISTRY)
+        tracker.prepare(self.state, 1)
+        for typed, host in (('mail.example.org', ('mail.example.org', 587)), ('', None)):
+            seen, server, no_wait = self.mail_server()
+            asked, answers = [], iter([typed])
+            with server, no_wait, mock.patch.dict(os.environ), contextlib.redirect_stdout(io.StringIO()) as shown, \
+                    mock.patch('builtins.input', lambda prompt='': asked.append(prompt) or next(answers)), \
+                    mock.patch.object(getpass, 'getpass', lambda prompt: asked.append(prompt) or 'app-password-for-test'):
+                commands.attempt(lambda: commands.do_send(self.state))
+            self.assertEqual(seen['host'], host)
+            self.assertIn('example.org', asked[0], 'the server is asked for first, naming the address it is for')
+            if typed:
+                self.assertEqual(len(asked), 2, 'then the app password')
+                self.assertEqual(seen['login'], ('avery@example.org', 'app-password-for-test'))
+                self.assertEqual(len(seen['messages']), 1)
+            else:
+                self.assertEqual(len(asked), 1, 'no server, so no password is asked for')
+                self.assertIn('send page', shown.getvalue())
+
+    def test_an_outlook_mailbox_is_never_asked_for_a_password_it_will_refuse(self):
+        """Issue 52: Outlook.com, Hotmail and Live take only Microsoft's own sign-in, so every app password was refused
+        and the tool blamed the password. It says so before asking for one, and points to the send page."""
+        for address, typed in (('avery@hotmail.com', None), ('avery@example.org', 'smtp-mail.outlook.com')):  # or any address whose server is typed in as Microsoft's
+            person.set_profile(self.state, 'Avery Exampleton', address, '', '', '', 'other')
+            roster.import_registry(self.state, REGISTRY)
+            tracker.prepare(self.state, 1)
+            seen, server, no_wait = self.mail_server()
+            asked, answers = [], iter([typed])
+            with server, no_wait, mock.patch.dict(os.environ), contextlib.redirect_stdout(io.StringIO()) as shown, \
+                    mock.patch('builtins.input', lambda prompt='': asked.append(prompt) or next(answers)), \
+                    mock.patch.object(getpass, 'getpass', lambda prompt: asked.append(prompt) or 'app-password-for-test'):
+                commands.attempt(lambda: commands.do_send(self.state))
+                commands.attempt(lambda: commands.do_inbox(self.state))
+            self.assertEqual(len(asked), 1 if typed else 0, 'a server it does not know is asked for, a password never is')
+            self.assertIsNone(seen['host'], 'nothing connects')
+            self.assertEqual(shown.getvalue().count("Microsoft's own sign-in"), 2, 'sending and reading both say why')
+            self.assertIn('send page', shown.getvalue())
+        seen, server, no_wait = self.mail_server()
+        with server, no_wait, mock.patch.dict(os.environ, {'FDB_SMTP_HOST': 'smtp-mail.outlook.com'}), self.assertRaises(errors.Oops):
+            tracker.send_all(self.state, 1, 'app-password-for-test')  # nor for an assistant or a schedule that has a password set
+        self.assertIsNone(seen['host'])
+        self.assertIn('does nothing', Path(pages.write_send_page(self.state)).read_text(encoding='utf-8'), 'the send page says what to do when the mail app button fails')
+
+    def test_port_465_is_encrypted_from_the_first_byte(self):
+        """Self-hosted mail often takes letters only on 465 (implicit TLS, SMTPS); FDB_SMTP_SSL=1 asks for it on any other port."""
+        person.set_profile(self.state, 'Avery Exampleton', 'avery@example.org', '', '', '', 'other')
+        roster.import_registry(self.state, REGISTRY)
+        tracker.prepare(self.state, 2)
+        for settings, port in (({'FDB_SMTP_PORT': '465'}, 465), ({'FDB_SMTP_PORT': '2465', 'FDB_SMTP_SSL': '1'}, 2465)):
+            seen, server, no_wait = self.mail_server()
+            with server, no_wait, mock.patch.dict(os.environ, {'FDB_SMTP_HOST': 'mail.example.org', **settings}):
+                tracker.send_all(self.state, 1, 'app-password-for-test')
+            self.assertEqual(seen['host'], ('mail.example.org', port))
+            self.assertTrue(seen['implicit'])
+            self.assertEqual(seen['tls'].verify_mode, ssl.CERT_REQUIRED, 'the server is checked before the password is given')
+            self.assertTrue(seen['tls'].check_hostname)
+            self.assertEqual(seen['login'], ('avery@example.org', 'app-password-for-test'))
+            self.assertEqual(len(seen['messages']), 1)
+
+    def test_sending_goes_through_an_encrypted_checked_connection_and_records_each_letter(self):
+        person.set_profile(self.state, 'Avery Exampleton', 'avery@gmail.com', 'Sampleville', 'CA', 'USA', 'california')
+        roster.import_registry(self.state, REGISTRY)
+        tracker.prepare(self.state, 3)
+        seen, server, no_wait = self.mail_server()
+        with server, no_wait:
+            done = tracker.send_all(self.state, 20, 'app-password-for-test')
+        self.assertEqual(seen['host'], ('smtp.gmail.com', 587))
+        self.assertEqual(seen['hello'], 'localhost', 'the name of the computer is never given to the mail server')
+        self.assertIsInstance(seen['tls'], ssl.SSLContext)
+        self.assertEqual(seen['tls'].verify_mode, ssl.CERT_REQUIRED, 'the server is checked before the password is given')
+        self.assertTrue(seen['tls'].check_hostname)
+        self.assertEqual(seen['login'], ('avery@gmail.com', 'app-password-for-test'))
+        self.assertEqual(len(seen['messages']), 3)
+        first = seen['messages'][0]
+        self.assertEqual(first['From'], 'avery@gmail.com')
+        self.assertEqual(first['To'], 'privacy@broker1.example.com')
+        self.assertTrue(first['Date'] and first['Message-ID'].endswith('@gmail.com>'), 'mail with no Date or Message-ID is spam')
+        self.assertIn('1798.105', first.get_content())
+        self.assertEqual(len(done), 3)
+        self.assertEqual({r['state'] for r in self.state['requests'].values()}, {'sent'})
+        self.assertNotIn('app-password-for-test', Path(self.folder.name, 'state.json').read_text(encoding='utf-8'), 'the password is never saved')
+        with server, no_wait:
+            self.assertEqual(tracker.send_all(self.state), [], 'nothing is sent twice')
+
+    def test_a_connection_lost_half_way_never_causes_a_second_copy(self):
+        person.set_profile(self.state, 'Avery Exampleton', 'avery@gmail.com', '', '', '', 'other')
+        roster.import_registry(self.state, REGISTRY)
+        tracker.prepare(self.state, 5)
+        seen, server, no_wait = self.mail_server(fail_after=2)
+        with server, no_wait, self.assertRaises(errors.Oops) as caught:
+            tracker.send_all(self.state, 20, 'x')
+        self.assertIn('2 sent and recorded', str(caught.exception))
+        states = sorted(r['state'] for r in storage.load()['requests'].values())
+        self.assertEqual(states, ['draft'] * 3 + ['sent'] * 2, 'the two that went are saved as sent')
+        again, server, no_wait = self.mail_server()
+        with server, no_wait:
+            tracker.send_all(self.state, 20, 'x')
+        self.assertEqual(len(again['messages']), 3, 'only the three that never went are sent')
+        self.assertEqual({m['To'] for m in again['messages']} & {m['To'] for m in seen['messages']}, set())
+
+    def test_an_address_the_mail_server_refuses_is_a_bounce_and_the_rest_still_go(self):
+        person.set_profile(self.state, 'Avery Exampleton', 'avery@gmail.com', '', '', '', 'other')
+        roster.import_registry(self.state, REGISTRY)
+        made = tracker.prepare(self.state, 4)
+        dead = self.state['brokers'][made[1]['broker']]['email']
+        seen, server, no_wait = self.mail_server(refuse=[dead])
+        with server, no_wait:
+            done = tracker.send_all(self.state, 20, 'x')
+        self.assertEqual(len(seen['messages']), 3, 'one refused address never holds up the others')
+        self.assertIn(made[1]['ref'] + ' (bounced: ' + dead + ' does not exist)', done)
+        self.assertIn(self.state['requests'][made[1]['ref']]['state'], ('form', 'bounced'), 'handled like a bounce reply')
+        with server, no_wait:
+            self.assertEqual(tracker.send_all(self.state, 20, 'x'), [], 'and never tried again')
+
+    def test_a_long_letter_never_rides_in_a_link_that_mail_programs_cut_short(self):
+        profile = {'name': 'Alexandria Montgomery-Fitzgerald', 'email': 'alexandria.montgomery@example.com', 'city': 'Sault Ste. Marie', 'region': 'Ontario', 'country': 'Canada'}
+        broker = {'name': 'Example Data Broker Holdings International LLC', 'email': 'privacy@broker.example.com'}
+        for law in laws.LAW_TEXT:
+            subject, body = templates.first_letter(profile, broker, law, 'req-1a2b3c4d')
+            link, paste = pages.mail_link(broker['email'], subject, body)
+            self.assertLessEqual(len(link), pages.MAILTO_LIMIT, law)
+            self.assertEqual(paste, 'body=' not in link, law)
+            self.assertIn(urllib.parse.quote(subject), link, law)
+        link, paste = pages.mail_link('p@b.example.com', 'Short', 'Short letter.')
+        self.assertEqual((paste, 'body=Short%20letter.' in link), (False, True))
+        self.person('canada_other')
+        tracker.prepare(self.state, 1)
+        self.assertIn('too long for some mail apps', Path(pages.write_send_page(self.state)).read_text(encoding='utf-8'))

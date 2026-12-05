@@ -1,0 +1,20 @@
+brokerbane
+Copyright (c) 2026 The brokerbane contributors
+
+brokerbane's removal core (brokerbane/core/, its data/ lists and the tests in
+tests/core/) is a fork of f*ck_data_brokers:
+
+  Project:  https://github.com/gary23w/f-ck_data_brokers
+  Licence:  MIT, Copyright (c) 2026 The fuck_data_brokers contributors
+  Forked:   commit a5554a1edc7d21277707d79b42aea4ea5f79af7c (5 December 2026)
+  Policy:   POLICY.md, kept from upstream
+
+The fork has been modified: each operation runs in an explicit context (the
+person's folder, mailbox settings and re-request interval) instead of reading
+environment variables, and identifiers name brokerbane. The letters, the laws
+they quote, the reply rules and the broker lists are upstream's work.
+
+To see what upstream changed since the fork:  python scripts/upstream_changes.py
+
+The broker list is a public record published by the State of California (with
+the Oregon and Texas registries) and is not covered by either licence.

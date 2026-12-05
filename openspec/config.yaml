@@ -1,0 +1,23 @@
+schema: spec-driven
+
+context: |
+  brokerbane is a public, MIT-licensed, self-hosted data broker remover. Its removal
+  core (brokerbane/core) is a fork of gary23w/f-ck_data_brokers, credited in NOTICE
+  with the forked commit, and modified freely; around it sit an agent, a web
+  dashboard and a task runner.
+  - Keep the upstream copyright notice and policy; port upstream fixes by hand.
+  - The person's details never leave their machine except in the letters they choose
+    to send and in prompts to the LLM provider they configure themselves.
+  - Outward-facing actions (sending email) need the person's approval unless they
+    have switched autonomy on explicitly.
+  - It ships as one Docker image and must package cleanly for StartOS: one data
+    directory, config by environment variables, one HTTP port, no external services.
+  - The UI follows the Hallmark design skill (app-screen scope): tokens only,
+    focus-visible on every control, reduced-motion fallbacks, no invented figures.
+  - Must run on Linux, macOS and Windows for development.
+
+rules:
+  proposal:
+    - State what is out of scope
+  tasks:
+    - Group tasks by capability; each task small enough to verify on its own
