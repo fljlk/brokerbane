@@ -22,7 +22,7 @@ Each person SHALL have a re-request interval, 90 days by default and between 30 
 - **THEN** no new request goes to that broker
 
 ### Requirement: Plain status buckets
-Every broker for a person SHALL be in exactly one bucket: Not started (no request yet, or a letter not yet sent), In progress (sent, acknowledged or answered), Needs you (a form to fill in, an ID wall, a refusal past the final notice, or a dead address), Monitoring (reported deleted, with the date of the next request) or Completed (reported holding no record, or reported deleted with the cycle switched off). The engine's own state wording SHALL stay visible beside the bucket.
+Every broker for a person SHALL be in exactly one bucket: Not started (no request yet, or a letter not yet sent), In progress (sent, acknowledged or answered), Needs you (a form to fill in, an ID wall, a refusal past the final notice, or a dead address), Monitoring (reported deleted, with the date of the next request) or Completed (holding no record or only people elsewhere, or deleted with the cycle off). The engine's own state wording SHALL stay visible beside the bucket.
 
 #### Scenario: Broker said "deleted" with the cycle on
 - **WHEN** a broker reported deletion and the cycle is on

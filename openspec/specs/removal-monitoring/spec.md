@@ -7,7 +7,7 @@ Brokers buy the same data again after deleting it, so a finished request is not 
 ## Requirements
 
 ### Requirement: Re-request cycle
-Each person SHALL have a re-request interval, 90 days by default and between 30 and 365 days, after which a broker that reported deletion or no record is asked again in the next batch; the person SHALL be able to switch the cycle off.
+Each person SHALL have a re-request interval, 90 days by default and between 30 and 365 days, after which a broker that reported deletion is asked again in the next batch; the person SHALL be able to switch the cycle off. A broker that reported holding no record of the person SHALL NOT be asked again.
 
 #### Scenario: Interval passed
 - **WHEN** a broker said "deleted" 91 days ago and the interval is 90 days
@@ -15,14 +15,22 @@ Each person SHALL have a re-request interval, 90 days by default and between 30 
 
 #### Scenario: Cycle off
 - **WHEN** the person switches the cycle off
-- **THEN** brokers that reported deletion or no record are not asked again
+- **THEN** brokers that reported deletion are not asked again
+
+#### Scenario: Broker holds nothing
+- **WHEN** a broker replied that it holds no data on the person, and the interval has passed
+- **THEN** no new request goes to that broker
 
 ### Requirement: Plain status buckets
-Every broker for a person SHALL be in exactly one bucket: Not started (no request yet, or a letter not yet sent), In progress (sent, acknowledged or answered), Needs you (a form to fill in, an ID wall, a refusal past the final notice, or a dead address), Monitoring (reported deleted or no record, with the date of the next request) or Completed (the same, with the cycle switched off). The engine's own state wording SHALL stay visible beside the bucket.
+Every broker for a person SHALL be in exactly one bucket: Not started (no request yet, or a letter not yet sent), In progress (sent, acknowledged or answered), Needs you (a form to fill in, an ID wall, a refusal past the final notice, or a dead address), Monitoring (reported deleted, with the date of the next request) or Completed (holding no record or only people elsewhere, or deleted with the cycle off). The engine's own state wording SHALL stay visible beside the bucket.
 
 #### Scenario: Broker said "deleted" with the cycle on
 - **WHEN** a broker reported deletion and the cycle is on
 - **THEN** it shows as Monitoring with its next request date, and "they say deleted" beside it
+
+#### Scenario: Broker holds nothing
+- **WHEN** a broker replied that it holds no data on the person
+- **THEN** it shows as Completed, with "they hold nothing" beside it, whether the cycle is on or off
 
 #### Scenario: Broker wants its form filled in
 - **WHEN** a request is waiting on a web form
