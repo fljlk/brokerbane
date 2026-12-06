@@ -40,17 +40,19 @@ export async function render(ctx) {
   let offset = 0;
   const results = h('div');
   // Where brokers hold people: the person's place, how many cannot hold them, and the switch to write to every region anyway.
-  const reach = h('div');
+  // Only the sentence is redrawn, so the switch keeps keyboard focus when it is toggled.
+  const reachText = h('div');
   const every = checkbox('Write to brokers in every region', false);
   every.box.addEventListener('change', () => attempt(() => api.post(`${base}/brokers/regions`, { every: every.box.checked }),
     every.box.checked ? 'Brokers in every region will be written to.' : 'Only brokers that can hold you will be written to.').then(load));
+  const reach = h('div', null, reachText, every.el,
+    h('p', { class: 'muted small' }, 'Regions come from the registry a company is listed in, the country domain of its own website or privacy address, or a reviewed entry read on its own pages. A broker that answers it holds only people elsewhere is set aside for you.'));
   function showReach(info) {
     every.box.checked = Boolean(info.every_region);
-    replace(reach, h('p', null, info.place_label ? `You live in: ${info.place_label}. ` : '',
+    replace(reachText, h('p', null, info.place_label ? `You live in: ${info.place_label}. ` : '',
       info.outside ? `${plural(info.outside, 'broker holds', 'brokers hold')} only people from elsewhere (most come from US state registries), so ${info.outside === 1 ? 'it is' : 'they are'} not written to or chased. Include one below if you know it holds your data.`
-        : 'Every broker on the list can hold people where you live.'),
-    every.el,
-    h('p', { class: 'muted small' }, 'Regions come from the registry a company is listed in, the country domain of its own website or privacy address, or a reviewed entry read on its own pages. A broker that answers it holds only people elsewhere is set aside for you.'));
+        : info.every_region ? 'You chose to write to brokers in every region, including those that hold only people elsewhere.'
+          : 'Every broker on the list can hold people where you live.'));
   }
   const rule = h('details', { class: 'rule' }, h('summary', null, 'How severity is decided'), h('pre', { class: 'rule__text' }, ''));
   const sources = h('div');
@@ -99,7 +101,7 @@ export async function render(ctx) {
       return;
     }
     const pager = h('div', { class: 'row row--between' },
-      h('p', { class: 'count' }, `${plural(data.total, 'broker')}${data.total > PAGE ? `, showing ${offset + 1} to ${Math.min(offset + PAGE, data.total)}` : ''}`),
+      h('p', { class: 'count', tabindex: '-1' }, `${plural(data.total, 'broker')}${data.total > PAGE ? `, showing ${offset + 1} to ${Math.min(offset + PAGE, data.total)}` : ''}`),
       h('div', { class: 'row' },
         offset > 0 ? button('Previous', () => { offset -= PAGE; load(); }, { small: true }) : null,
         offset + PAGE < data.total ? button('Next', () => { offset += PAGE; load(); }, { small: true }) : null));
@@ -116,11 +118,16 @@ export async function render(ctx) {
       { label: 'Status', cell: (r) => r.skipped ? chip('Skipped', 'neutral') : bucketChip(r.bucket, r.bucket_label) },
       { label: '', cell: (r) => h('div', { class: 'row' }, (!r.relevant || r.included) ? button(r.included ? 'Set back' : 'Include', () => attempt(
         () => api.post(`${base}/brokers/regions`, { key: r.key, include: !r.included }),
-        r.included ? `${r.name} follows its regions again.` : `${r.name} will be written to.`).then(load), { kind: 'quiet', small: true, title: r.included ? 'Write to it only if it holds people where you live' : 'Write to it even though it holds people elsewhere' }) : null,
+        r.included ? `${r.name} follows its regions again.` : `${r.name} will be written to.`).then(reloadKeepingFocus), { kind: 'quiet', small: true, title: r.included ? 'Write to it only if it holds people where you live' : 'Write to it even though it holds people elsewhere' }) : null,
       button(r.skipped ? 'Put back' : 'Skip', () => attempt(() => api.post(`${base}/brokers/skip`, { key: r.key, undo: r.skipped }),
-        r.skipped ? `${r.name} is back on the list.` : `${r.name} will not be written to.`).then(load), { kind: 'quiet', small: true })) },
+        r.skipped ? `${r.name} is back on the list.` : `${r.name} will not be written to.`).then(reloadKeepingFocus), { kind: 'quiet', small: true })) },
     ], data.rows, { caption: 'Brokers' }),
     panel(null, h('p', { class: 'muted' }, 'Categories link to the evidence they come from. Response times and compliance count only requests made from this instance. Hover a region to see where it comes from.')));
+  }
+  // The row a button sat in may leave the filtered list, so keyboard focus goes to the count instead of the top of the page.
+  async function reloadKeepingFocus() {
+    await load();
+    results.querySelector('.count')?.focus();
   }
   const later = debounce(() => { offset = 0; load(); }, 300);
   for (const el of Object.values(filters)) el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', later);

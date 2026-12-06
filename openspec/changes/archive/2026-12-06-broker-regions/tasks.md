@@ -26,8 +26,8 @@
 
 ## 5. dashboard-ui
 
-- [ ] 5.1 Brokers screen: region filter defaulting to "Where you live", Regions column with its source, Include / Set back button, "every region" switch with explanation; verify in the browser preview, by keyboard and at 375px wide
-- [ ] 5.2 Overview: a line under the buckets with the number of brokers outside the person's region, linking to the Brokers screen filtered to them; verify in the browser preview
+- [x] 5.1 Brokers screen: region filter defaulting to "Where you live", Regions column with its source, Include / Set back button, "every region" switch with explanation; verify in the browser preview, by keyboard and at 375px wide
+- [x] 5.2 Overview: a line under the buckets with the number of brokers outside the person's region, linking to the Brokers screen filtered to them; verify in the browser preview
 
 ## 6. Integration
 
