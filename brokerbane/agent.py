@@ -19,11 +19,11 @@ import anyio
 
 from . import tools
 from .db import dumps, loads
-from .errors import Problem
+from .errors import Problem, VaultLocked
 from .llm import ProviderError
 
 MODEL_RESULT_LIMIT = 12_000
-ACTIVE = ('running', 'waiting_approval')
+ACTIVE = ('running', 'waiting_approval', 'waiting_unlock')
 
 SYSTEM_PROMPT = """You are brokerbane's agent. You help one person make data brokers delete their personal information, \
 using the tools you are given. The tools write and send real legal letters in the person's name, so you work carefully.
@@ -106,7 +106,7 @@ class Agent:
 
     # runs
     def _active_run(self, conversation_id: str) -> dict[str, Any] | None:
-        return self.s.db.one("SELECT * FROM runs WHERE conversation_id = ? AND status IN ('running', 'waiting_approval')", (conversation_id,))
+        return self.s.db.one("SELECT * FROM runs WHERE conversation_id = ? AND status IN ('running', 'waiting_approval', 'waiting_unlock')", (conversation_id,))
 
     def run(self, run_id: str) -> dict[str, Any]:
         row = self.s.db.one('SELECT * FROM runs WHERE id = ?', (run_id,))
@@ -129,7 +129,7 @@ class Agent:
             raise Problem('Write a message first.')
         if self._active_run(conversation_id):
             raise Problem('The agent is still working in this conversation, or waiting for your approval. Stop it or decide the approval first.', status=409)
-        if self.s.llm_config() is None:
+        if not self.s.llm_configured():
             raise Problem('Connect a language model first: Settings, then Model.', status=409)
         if conversation['title'] == 'New conversation':
             self.s.db.execute('UPDATE conversations SET title = ? WHERE id = ?', (' '.join(text.split())[:60], conversation_id))
@@ -154,7 +154,7 @@ class Agent:
             raise Problem('No such run.', status=404)
         if run['status'] == 'running':
             self.s.db.execute('UPDATE runs SET stop_requested = 1 WHERE id = ?', (run_id,))
-        elif run['status'] == 'waiting_approval':
+        elif run['status'] in ('waiting_approval', 'waiting_unlock'):
             self.s.db.execute("UPDATE approvals SET status = 'declined', decided_at = ?, result = ? WHERE run_id = ? AND status = 'pending'",
                               (_now(), dumps({'ok': False, 'declined': True, 'error': 'The run was stopped.'}), run_id))
             self._set_run(run_id, 'stopped', 'Stopped by the person.')
@@ -166,6 +166,18 @@ class Agent:
         for row in rows:
             self._set_run(row['id'], 'failed', 'Interrupted: the service restarted. Send a message to continue.')
         return len(rows)
+
+    def resume_waiting(self) -> list[str]:
+        """Carry on runs that waited for the vault. Runs started by a task are carried on by the task. Call on the event loop."""
+        resumed: list[str] = []
+        if not self.s.vault.is_unlocked():
+            return resumed
+        for row in self.s.db.all("SELECT r.id FROM runs r JOIN conversations c ON c.id = r.conversation_id "
+                                 "WHERE r.status = 'waiting_unlock' AND c.origin != 'task'"):
+            self._set_run(row['id'], 'running')
+            self._spawn(row['id'])
+            resumed.append(row['id'])
+        return resumed
 
     async def after_approval(self, approval: dict[str, Any], outcome: dict[str, Any]) -> None:
         run = self.run(approval['run_id'])
@@ -263,6 +275,9 @@ class Agent:
                     try:
                         result = await self.s.actions.run(run['person_id'], name, args)
                         self._add_message(run['conversation_id'], run_id, 'tool', self._model_text(result), tool_call_id=call['id'], name=name, meta={'ok': True})
+                    except VaultLocked:  # the call stays unanswered and is made again once the vault is unlocked
+                        self._set_run(run_id, 'waiting_unlock', 'Waiting for unlock: ' + name + ' needs a secret and the vault is locked.')
+                        return self.run(run_id)
                     except Problem as problem:
                         self._add_message(run['conversation_id'], run_id, 'tool', problem.message, tool_call_id=call['id'], name=name, meta={'ok': False})
                     except Exception as problem:
@@ -273,7 +288,11 @@ class Agent:
                 self._set_run(run_id, 'stopped', f'Stopped at the limit of {limit} steps. Tell the agent to continue if you want more.')
                 return self.run(run_id)
             if provider is None:
-                config = self.s.llm_config()
+                try:
+                    config = self.s.llm_config()
+                except VaultLocked:
+                    self._set_run(run_id, 'waiting_unlock', 'Waiting for unlock: the model key is in the locked vault.')
+                    return self.run(run_id)
                 if config is None:
                     self._set_run(run_id, 'failed', 'No language model is connected. Settings, then Model.')
                     return self.run(run_id)

@@ -10,6 +10,8 @@ from fastapi import APIRouter, Body, Request, Response
 from fastapi.responses import StreamingResponse
 
 from . import insights, monitoring, tools
+from .api_mail import apply_mail_payload
+from .api_vault import vault_state
 from .auth import COOKIE, SESSION_DAYS
 from .core import laws, records
 from .errors import Problem
@@ -81,7 +83,7 @@ def instance(request: Request) -> dict[str, Any]:
     s = services(request)
     pending = s.approvals.pending_counts()
     return {'people': [{**p.public(), 'pending_approvals': pending.get(p.id, 0)} for p in s.people.list()],
-            'autonomy': s.autonomy(), 'timezone': s.timezone(), 'llm_configured': s.llm_config() is not None,
+            'autonomy': s.autonomy(), 'timezone': s.timezone(), 'llm_configured': s.llm_configured(),
             'places': [{'key': k, 'label': v[0], 'law': laws.LAW_NAME.get(v[1], v[1])} for k, v in laws.PLACES.items()],
             'buckets': [{'key': k, 'label': monitoring.BUCKET_LABEL[k]} for k in monitoring.BUCKETS]}
 
@@ -135,7 +137,7 @@ def overview(request: Request, person_id: str) -> dict[str, Any]:
         'buckets': monitoring.counts(state, found.monitoring),
         'next_task': upcoming[0] if upcoming else None, 'latest_runs': s.tasks.runs(person_id, limit=6),
         'pending_approvals': len(s.approvals.list(person_id=person_id)), 'routine_offer': s.tasks.routine_offer(person_id),
-        'more_steps': s.gateway.more_steps(person_id), 'household': household,
+        'more_steps': s.gateway.more_steps(person_id), 'household': household, 'pace': s.sender.status(person_id),
     }
 
 
@@ -191,13 +193,14 @@ def outbox(request: Request, person_id: str) -> dict[str, Any]:
              for r in state['requests'].values() if records.form_waiting(r)]
     custom_forms = [c for c in s.custom.list(person_id) if c['status'] == 'form_ready']
     return {'letters': s.gateway.outbox(person_id), 'forms': forms, 'custom_forms': custom_forms,
-            'can_send': bool(s.vault.smtp_password(person_id))}
+            'can_send': s.gateway.can_send(person_id), 'handsoff': s.gateway.handsoff(person_id), 'pace': s.sender.status(person_id)}
 
 
 @router.post('/p/{person_id}/outbox/mark-sent')
 async def mark_sent(request: Request, person_id: str, payload: dict = Payload) -> dict[str, Any]:
+    """Letters the person sent themselves. They count against the mailbox's caps; past a cap the call needs `confirm_over_cap`."""
     _person(request, person_id)
-    return await services(request).actions.run(person_id, 'fdb_mark_sent', {'refs': payload.get('refs', '')}, trigger='person')
+    return await services(request).sender.mark_sent(person_id, payload.get('refs', ''), bool(payload.get('confirm_over_cap')))
 
 
 @router.post('/p/{person_id}/outbox/send')
@@ -443,7 +446,7 @@ def report(request: Request, person_id: str, period: str) -> dict[str, Any]:
 def get_settings(request: Request) -> dict[str, Any]:
     s = services(request)
     return {'autonomy': s.autonomy(), 'timezone': s.timezone(), 'timezone_locked': bool(s.settings.timezone),
-            'password_from_env': auth(request).from_env, 'llm': s.llm_settings(), 'presets': PRESETS}
+            'password_from_env': auth(request).from_env, 'llm': s.llm_settings(), 'presets': PRESETS, 'vault': vault_state(request)}
 
 
 @router.put('/settings')
@@ -475,21 +478,26 @@ async def test_llm(request: Request, payload: dict = Payload) -> dict[str, Any]:
 def get_mail(request: Request, person_id: str) -> dict[str, Any]:
     _person(request, person_id)
     s = services(request)
-    return {**s.gateway.mail_settings(person_id), 'password_source': s.vault.smtp_source(person_id)}
+    return {**s.gateway.mail_settings(person_id), 'password_source': s.vault.smtp_source(person_id), 'handsoff': s.gateway.handsoff(person_id)}
 
 
 @router.put('/p/{person_id}/mail')
 def put_mail(request: Request, person_id: str, payload: dict = Payload) -> dict[str, Any]:
     _person(request, person_id)
     s = services(request)
+    if 'handsoff' in payload:
+        s.gateway.set_handsoff(person_id, bool(payload['handsoff']))  # on: the stored mailbox credentials are deleted
     if payload.get('remove_password'):
         s.vault.set_smtp_password(person_id, None)
     elif payload.get('password'):
+        if s.gateway.handsoff(person_id):
+            raise Problem('Hands-off mode is on: no mailbox password is stored. Turn it off first to add one.', status=409)
         s.vault.set_smtp_password(person_id, str(payload['password']).strip())
     saved = dict(s.db.get_setting('mail:' + person_id, {}) or {})
     for key in ('smtp_host', 'smtp_port', 'smtp_user', 'smtp_ssl', 'imap_host'):
         if key in payload:
             saved[key] = payload[key] or None
+    apply_mail_payload(s, person_id, payload, saved)  # provider, method, Bridge password and token (api_mail.py)
     s.db.set_setting('mail:' + person_id, saved)
     return get_mail(request, person_id)
 

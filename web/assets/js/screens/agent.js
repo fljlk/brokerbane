@@ -2,7 +2,7 @@ import { api, onEvent } from '../api.js';
 import { debounce, h, moment, replace } from '../dom.js';
 import { attempt, button, chip, confirmDialog, empty, failed, link, loading, measured, pageHead, panel, textarea } from '../ui.js';
 
-const ACTIVE = ['running', 'waiting_approval'];
+const ACTIVE = ['running', 'waiting_approval', 'waiting_unlock'];
 
 export async function render(ctx) {
   const { root, personId, store } = ctx;
@@ -69,7 +69,7 @@ async function conversations(ctx, el) {
   replace(el, rows.length ? h('ul', null, rows.map((c) => h('li', null,
     h('a', { href: `#/p/${ctx.personId}/agent/${c.id}`, class: 'convo', 'aria-current': c.id === current ? 'page' : null },
       h('span', { class: 'convo__title' }, c.title),
-      h('span', { class: 'convo__meta' }, c.origin === 'task' ? 'from a task' : moment(c.updated_at), ACTIVE.includes(c.run_status) ? chip(c.run_status === 'running' ? 'working' : 'waits for you', c.run_status === 'running' ? 'cool' : 'person') : null)))))
+      h('span', { class: 'convo__meta' }, c.origin === 'task' ? 'from a task' : moment(c.updated_at), ACTIVE.includes(c.run_status) ? chip(c.run_status === 'running' ? 'working' : c.run_status === 'waiting_unlock' ? 'waits for unlock' : 'waits for you', c.run_status === 'running' ? 'cool' : 'person') : null)))))
     : h('p', { class: 'muted convos__empty' }, 'No conversations yet.'));
 }
 
@@ -118,11 +118,11 @@ async function thread(ctx, el, conversationId) {
   box.addEventListener('keydown', (event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); send(); } });
   const log = h('div', { class: 'messages', 'aria-live': 'polite' }, c.messages.map((m) => stepView(m, approvalsByCall)),
     run && run.status === 'running' ? h('p', { class: 'working' }, 'Working') : null,
-    run && ['failed', 'stopped'].includes(run.status) && run.error ? h('p', { class: 'msg msg--note' }, run.error) : null,
+    run && ['failed', 'stopped', 'waiting_unlock'].includes(run.status) && run.error ? h('p', { class: 'msg msg--note' }, run.error) : null,
     c.approvals.filter((a) => a.status === 'pending').map((a) => approvalCard(a, () => thread(ctx, el, conversationId))));
   replace(el,
     h('header', { class: 'thread__head' }, h('h2', null, c.title), h('div', { class: 'row row--tight' },
-      active && run.status === 'running' ? button('Stop', () => attempt(() => api.post(`${ctx.base}/agent-runs/${run.id}/stop`), 'Stopping after the current step.').then(() => thread(ctx, el, conversationId))) : null,
+      active && ['running', 'waiting_unlock'].includes(run.status) ? button('Stop', () => attempt(() => api.post(`${ctx.base}/agent-runs/${run.id}/stop`), 'Stopping after the current step.').then(() => thread(ctx, el, conversationId))) : null,
       !active ? button('Delete', async () => {
         if (await confirmDialog({ title: 'Delete this conversation?', body: h('p', null, 'Its messages go. What the agent did stays done.'), confirm: 'Delete', kind: 'secondary' })) {
           await attempt(() => api.del(`${ctx.base}/conversations/${conversationId}`)); ctx.navigate(`p/${ctx.personId}/agent`);

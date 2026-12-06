@@ -19,7 +19,7 @@ endorsed by or connected to any commercial data-removal service.
 
 | | |
 |---|---|
-| **Removal letters** | Brokers from the official California, Oregon and Texas registries, reviewed reports, and platforms you name. Each letter quotes the law where you live and gives the broker your name, email and city, never a street address, a birthday or an ID. |
+| **Removal letters** | Brokers from the official California, Oregon, Texas and Vermont registries, reviewed reports, and platforms you name. Each letter quotes the law where you live and gives the broker your name, email and city, never a street address, a birthday or an ID. |
 | **Replies** | Paste a reply, or let it read your inbox (read-only). It tells you what the broker means, writes your answer to an ID demand or a refusal, never clicks their links, and only believes a "write to us here" address on the broker's own domain. |
 | **Chasing** | A reminder after the legal deadline, a final notice after a second refusal, then the regulator for your law and what to send them. |
 | **Monitoring** | A broker that says it deleted you is asked again after 90 days (30 to 365, or off). Every broker sits in one status: Not started, In progress, Needs you, Monitoring or Completed. |
@@ -42,10 +42,11 @@ docker compose up -d
 
 Open <http://localhost:8080> and choose a password. Then:
 
-1. **Settings**: who the letters are from (full legal name, email, where you live).
-2. **Brokers**: refresh the list from the registries.
-3. **Outbox**: write the first letters. Send each one from your mail app, or add your mailbox app password in Settings to send from brokerbane.
-4. **Overview**: accept the weekly routine, and come back when brokers answer.
+1. **Settings**: who the letters are from (full legal name, email, and where you live: start typing your town and pick it).
+2. **Settings, Mailbox**: connect your mailbox, or choose hands-off and send each letter yourself.
+3. **Brokers**: refresh the list from the registries. It is shared by everyone in the instance.
+4. **Outbox**: write the first letters. They go out a few a day, paced so your mail provider does not block you.
+5. **Overview**: accept the weekly routine, and come back when brokers answer.
 
 Without compose:
 
@@ -67,20 +68,121 @@ brokerbane serve
 
 The dashboard opens on <http://localhost:8080>, with your data in `~/.brokerbane`.
 
+## Where you live
+
+The profile form suggests places as you type, from a list of about 140,000 towns, regions and countries that ships with
+brokerbane ([GeoNames](https://www.geonames.org/), CC BY 4.0). The search runs on your server and needs no internet.
+Picking a place fills in the city, region, country and the law your letters quote; you can still change the law, and
+you can keep a town that is not on the list (then choose the country).
+
+An online lookup for small places is off by default. When you switch it on, the server sends what you type to
+`BROKERBANE_GEOCODER_URL` (default [Photon](https://photon.komoot.io)) after three characters, at most once a second,
+only when the bundled list has fewer than three matches. OpenStreetMap's public Nominatim server is never used: its
+policy forbids search-as-you-type. Rebuild the list with `python -I scripts/build_places.py --download-to <empty folder>`.
+
+## Your mailbox
+
+| Provider | How brokerbane signs in | Default pace (day / week) |
+|---|---|---|
+| Gmail | app password (turn on 2-Step Verification first) | 40 / 200 |
+| Outlook.com, Hotmail, Live | Microsoft sign-in, limited to sending (Microsoft no longer accepts passwords or app passwords) | 10 / 50 |
+| Yahoo, AOL | app password | 20 / 100 |
+| iCloud | app-specific password | 40 / 200 |
+| GMX, web.de | password or app password (switch on IMAP/SMTP access in their settings) | 20 / 100 |
+| Proton | [Proton Mail Bridge](https://proton.me/mail/bridge) running on your computer, or an SMTP token (paid plans with your own domain); free plans: by hand | 25 / 125 |
+| Tuta | by hand only: Tuta offers no IMAP, SMTP or bridge | 15 / 75 |
+| Anything else | servers found from Thunderbird's public provider list (only the domain is sent, when you ask) or typed in | 20 / 100 |
+
+**Why so slow.** Every letter goes to a new recipient with nearly the same text, which is exactly what spam filters
+look for; Outlook in particular blocks accounts for it long before any published limit. So brokerbane:
+
+- keeps to a daily and a weekly cap per mailbox, far below each provider's published limit (you can lower them, or raise
+  them up to a ceiling after a warning);
+- halves the caps for the first 14 days after it first sends from a mailbox;
+- leaves 3 to 9 minutes between letters;
+- stops sending for 48 hours, and halves the caps for a week, at the first sign that the provider is throttling, and
+  tells you where to unblock the account;
+- counts the letters you send by hand too, and warns you before you go past the cap;
+- never rewords letters to slip past filters.
+
+The outbox shows today's count and when the last waiting letter will have gone. A first round of 500 brokers takes
+about ten weeks on Outlook and about three on Gmail.
+
+**Microsoft sign-in** uses Microsoft's device code: Settings shows a code, you approve it on any device at
+microsoft.com/devicelogin, and brokerbane gets a token that can send mail (and read it, if you turn inbox tracking on)
+but cannot sign in to your account. Some newer Outlook.com mailboxes have authenticated SMTP switched off by Microsoft;
+the connection test says so, and sending by hand still works. To use your own app registration (or, for the maintainer,
+the one shipped in the image):
+
+1. In the Microsoft Entra admin center, open App registrations and choose New registration. Supported accounts:
+   "Personal Microsoft accounts only". No redirect address.
+2. Under Authentication, add the "Mobile and desktop applications" platform and turn on "Allow public client flows".
+   Create no secret.
+3. Under API permissions, add the delegated permissions `SMTP.Send`, `IMAP.AccessAsUser.All` and `offline_access`
+   (Office 365 Exchange Online). If `SMTP.Send` is not listed, add `https://outlook.office.com/SMTP.Send`.
+4. Set `BROKERBANE_MS_CLIENT_ID` to the application (client) ID.
+
+## Tracking replies
+
+brokerbane can read brokers' replies itself, read-only, every six hours, so requests move on without you pasting
+anything. It reads only the folders you choose: by default a folder named `brokerbane`. Settings gives you a filter for
+your mail provider that moves broker replies there (every letter's subject carries its `[req-…]` reference, and the
+filter also matches the brokers' domains), so brokerbane never needs to see the rest of your mail. Where your provider
+supports it (Gmail, Outlook.com, iCloud, Proton), letters can carry a `you+brokerbane@…` reply address to make the
+filter exact.
+
+Prefer not to connect your personal mailbox at all? Have a filter forward broker replies to a separate mailbox and let
+brokerbane read that one. Replies forwarded automatically keep the broker as sender and count; replies you forward by
+hand are shown to you to confirm.
+
+## Protecting your mailbox
+
+Mailbox passwords, sign-in tokens and the model key are kept in `secrets.json`, encrypted (AES-256-GCM) under a key
+derived from your sign-in password (scrypt). That key exists only in the server's memory, from the moment you sign in
+until the vault locks: when you press **Lock now**, when you sign out, after the idle time you chose, and on every
+restart. Work that needs a secret while the vault is locked (sending, reading the inbox) waits and runs when you unlock;
+everything else carries on.
+
+| Someone gets | Vault locked | Vault unlocked | Hands-off |
+|---|---|---|---|
+| a copy of the data folder or a backup | nothing usable | nothing usable | nothing |
+| read access to files on the running server | nothing usable | nothing usable | nothing |
+| control of the running server | your password at your next sign-in | your mailbox credential | nothing |
+| the model provider | nothing | nothing | nothing |
+
+No design can keep a credential from a server that is itself sending the mail. If that matters to you, choose
+**hands-off** for that person: brokerbane stores no mailbox credential at all, writes the letters, paces them, and you
+send them from your own mail app. Otherwise, in order of preference:
+
+1. a scoped, revocable token (Outlook's send-only Microsoft sign-in);
+2. an app password, which you can revoke on its own;
+3. a mailbox used only for brokerbane.
+
+Use a long sign-in password: the vault is only as strong as it. Forgetting it means resetting it (`brokerbane vault
+reset`) and entering the secrets again. Values set in the environment (`FDB_SMTP_PASS`, `BROKERBANE_LLM_API_KEY`) are
+kept outside the vault, and a sign-in password set with `BROKERBANE_PASSWORD` lets anyone who can read the environment
+open it; Settings warns about both. Python cannot reliably wipe memory, so locking clears the key on a best-effort basis.
+
 ## Connecting a language model
 
 The agent needs a model that can call tools. Choose one in **Settings, Language model**, or set it in the environment.
-Use the test button before you save.
+**List models** asks the endpoint which models it has, and **Find local servers** looks for Ollama, LM Studio, vLLM,
+llama.cpp and Jan on this computer. Use the test button before you save.
 
 | Kind | Works with | Address |
 |---|---|---|
-| OpenAI-compatible | Ollama, LM Studio, vLLM, llama.cpp server, OpenAI, OpenRouter, Groq, Mistral, Together | for example `http://localhost:11434/v1` |
+| OpenAI-compatible | Ollama, LM Studio, vLLM, llama.cpp server, Jan, OpenAI, Google Gemini, OpenRouter, Groq, Mistral, Together | for example `http://localhost:11434/v1` |
 | Anthropic | the Anthropic Messages API | `https://api.anthropic.com` |
 
+**OpenRouter** can be connected by signing in: you approve on OpenRouter's site and brokerbane receives a key you can
+revoke there. OpenRouter may refuse a plain-HTTP address on your network as the return address; paste a key instead
+then. Other providers take an API key. A ChatGPT subscription, or a consumer subscription to Anthropic's apps, cannot
+be used here; Anthropic's terms forbid using that sign-in in other apps.
+
 **What the model sees:** your name, email addresses, city, where you live, the brokers' names and the text of replies the
-agent reads. Never your passwords. A local model (Ollama, LM Studio) keeps all of that on your network; a hosted one
-receives it. Settings says which applies to your choice. Small local models call tools less reliably; models from
-about 14 billion parameters upward do much better.
+agent reads. Never your passwords. Settings words this from the address you enter: a model on your own network keeps
+all of that there; a hosted one receives it. Small local models call tools less reliably; models from about 14 billion
+parameters upward do much better.
 
 No model? Everything except the chat works without one: the dashboard, the tasks and the reports.
 
@@ -114,19 +216,35 @@ Environment variables take precedence over Settings. A value set here shows as "
 | `BROKERBANE_LLM_TIMEOUT` | `120` | seconds to wait for the model |
 | `BROKERBANE_AGENT_STEPS` | `24` | the most steps one agent run may take |
 | `FDB_SMTP_PASS` | | mailbox app password for the first person |
-| `FDB_SMTP_HOST`, `FDB_SMTP_PORT`, `FDB_SMTP_USER`, `FDB_SMTP_SSL`, `FDB_IMAP_HOST` | known for Gmail, Outlook, Yahoo, iCloud | mail servers for other providers (first person) |
+| `FDB_SMTP_HOST`, `FDB_SMTP_PORT`, `FDB_SMTP_USER`, `FDB_SMTP_SSL`, `FDB_IMAP_HOST` | known for the providers above | mail servers for other providers (first person) |
 | `BROKERBANE_TRUSTED_PROXIES` | `127.0.0.1` | proxies whose forwarded headers are trusted |
+| `BROKERBANE_MS_CLIENT_ID` | the one shipped, if any | the Microsoft app used for Outlook.com sign-in |
+| `BROKERBANE_GEOCODER_URL` | `https://photon.komoot.io/api` | the online place lookup, used only when switched on |
+| `BROKERBANE_IN_CONTAINER` | detected | set to `1` so local model discovery also looks on the container's host |
 
 ## Where your data lives
 
 Everything is in the data folder: one folder per person (`people/<id>/engine/state.json` and the outbox, in the same
 format as f\*ck_data_brokers), `brokerbane.db` (conversations, tasks, approvals, the history of each request) and
-`secrets.json` (the password hash, mailbox app passwords, the model key; readable only by the service). Nothing is
+`brokers/list.json` (the broker list everyone shares) and `secrets.json` (the sign-in password hash and, encrypted,
+mailbox credentials and the model key; readable only by the service). Nothing is
 uploaded anywhere except the letters you send and the prompts to the model you chose. Back up the folder; delete it
 and everything is gone.
 
 Already using f\*ck_data_brokers? Copy your `~/.fuck_data_brokers` folder into `people/<id>/engine` (find the id with
 `brokerbane people`) before starting brokerbane.
+
+## Where the broker list comes from
+
+One list serves everyone in the instance, so a person you add starts with every broker Not started; each person's
+skips, requests and hand-added brokers stay their own. The Brokers screen shows every source with its count and date:
+
+- **California**: read live from the [CPPA registry](https://cppa.ca.gov/data_broker_registry/) on every refresh.
+- **Oregon, Texas, Vermont**: their websites do not let programs fetch the list, so download the file from the official
+  page (linked on the Brokers screen) and import it there.
+- **Reviewed additions and platforms**: shipped with brokerbane (`brokerbane/core/data/`); add one with a pull request.
+- **Your own lists**: import a CSV or JSON file (name, email, website, rights page) under a name you choose. Rows without
+  a name, or without both an email and a rights page, are skipped and counted.
 
 ## Severity, categories and compliance
 
@@ -141,6 +259,8 @@ brokerbane serve                      # the dashboard, the agent and the task ru
 brokerbane people                     # who is in this instance, with their ids
 brokerbane cli --person <id> status   # the removal core's own commands, for one person
 brokerbane mcp --person <id>          # the core's MCP server, for an outside AI client
+brokerbane vault export --plain       # write the secrets out unencrypted (to go back to an older version)
+brokerbane vault reset                # forgot the sign-in password: start again, secrets are discarded
 ```
 
 Inside the container: `docker exec <container> brokerbane cli status`.
@@ -162,7 +282,8 @@ The dashboard is plain HTML, CSS and JavaScript modules with no build step, desi
 
 The removal core in `brokerbane/core/` is a fork of [gary23w/f-ck_data_brokers](https://github.com/gary23w/f-ck_data_brokers)
 (MIT). The letters, the laws they quote, the reply rules and the broker lists are its work; see [NOTICE](NOTICE) for the
-forked commit and what brokerbane changed. Fonts: Host Grotesk and Atkinson Hyperlegible Mono (SIL Open Font License).
+forked commit and what brokerbane changed. Place names: [GeoNames](https://www.geonames.org/) (CC BY 4.0). Fonts: Host Grotesk and Atkinson Hyperlegible Mono
+(SIL Open Font License).
 
 ## Licence
 

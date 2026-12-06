@@ -20,6 +20,7 @@ def make(settings):
     def build(script=None):
         provider = ScriptedProvider(script)
         s = Services(settings, network=False, provider_factory=lambda config: provider)
+        s.vault.unlock('a long test passphrase')
         s.save_llm({'kind': 'openai', 'base_url': 'http://localhost:11434/v1', 'model': 'test-model'})
         s.provider = provider
         made.append(s)
@@ -168,8 +169,11 @@ def test_send_in_ask_mode_waits_with_broker_list_and_sends_once_on_approval(make
         assert 'messages' not in seen
         await s.approvals.decide(approval['id'], True)
         await settle(s)
+        assert len(seen['messages']) == 1, 'one approval covers both letters, and they go out one at a time'
+        s.db.execute('UPDATE mailbox_state SET next_send_at = 0')  # the 3 to 9 minute gap is over
+        await s.tasks.tick()
     run(go())
-    assert len(seen['messages']) == 2
+    assert len(seen['messages']) == 2 and s.sender.job_view(pid)['state'] == 'done'
 
 
 def test_send_in_autonomous_mode_needs_no_approval(make, monkeypatch):

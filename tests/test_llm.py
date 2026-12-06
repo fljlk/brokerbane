@@ -68,13 +68,18 @@ def an_reply(content, stop='end_turn'):
 
 
 def test_presets_ids_kinds_and_urls():
-    assert [p['id'] for p in PRESETS] == ['ollama', 'lmstudio', 'openai', 'anthropic', 'openrouter', 'groq',
-                                          'mistral', 'together', 'custom']
+    assert [p['id'] for p in PRESETS] == ['ollama', 'lmstudio', 'vllm', 'llamacpp', 'jan', 'openai', 'anthropic', 'gemini',
+                                          'openrouter', 'groq', 'mistral', 'together', 'custom']
     by_id = {p['id']: p for p in PRESETS}
     assert by_id['ollama']['base_url'] == 'http://localhost:11434/v1'
     assert by_id['lmstudio']['base_url'] == 'http://localhost:1234/v1'
+    assert by_id['vllm']['base_url'] == 'http://localhost:8000/v1'
+    assert by_id['llamacpp']['base_url'] == 'http://localhost:8081/v1'  # 8080 is brokerbane's own port
+    assert by_id['jan']['base_url'] == 'http://localhost:1337/v1'
     assert by_id['openai']['base_url'] == 'https://api.openai.com/v1'
     assert by_id['anthropic']['base_url'] == 'https://api.anthropic.com'
+    assert by_id['gemini']['base_url'] == 'https://generativelanguage.googleapis.com/v1beta/openai/'
+    assert by_id['gemini']['kind'] == 'openai' and by_id['gemini']['key_required'] is True
     assert by_id['openrouter']['base_url'] == 'https://openrouter.ai/api/v1'
     assert by_id['groq']['base_url'] == 'https://api.groq.com/openai/v1'
     assert by_id['mistral']['base_url'] == 'https://api.mistral.ai/v1'
@@ -82,11 +87,18 @@ def test_presets_ids_kinds_and_urls():
     assert by_id['custom']['base_url'] == ''
     assert {p['id'] for p in PRESETS if p['kind'] == 'anthropic'} == {'anthropic'}
     assert all(p['kind'] in ('openai', 'anthropic') for p in PRESETS)
-    assert {p['id'] for p in PRESETS if not p['key_required']} == {'ollama', 'lmstudio', 'custom'}
+    assert {p['id'] for p in PRESETS if not p['key_required']} == {'ollama', 'lmstudio', 'vllm', 'llamacpp', 'jan', 'custom'}
     for preset in PRESETS:
-        assert set(preset) >= {'id', 'name', 'kind', 'base_url', 'key_required', 'model_placeholder', 'docs_url'}
+        assert set(preset) >= {'id', 'name', 'kind', 'base_url', 'key_required', 'model_placeholder', 'docs_url', 'note'}
         assert isinstance(preset['model_placeholder'], str) and preset['model_placeholder']
         assert 'model' not in preset  # a placeholder only, never a default
+
+
+def test_subscription_notes_on_the_openai_and_anthropic_presets_only():
+    by_id = {p['id']: p for p in PRESETS}
+    assert 'ChatGPT subscription cannot be used' in by_id['openai']['note'] and 'API key' in by_id['openai']['note']
+    assert 'subscription cannot be used' in by_id['anthropic']['note'] and 'API key' in by_id['anthropic']['note']
+    assert {p['id'] for p in PRESETS if p['note']} == {'openai', 'anthropic'}
 
 
 @pytest.mark.parametrize('url', [
@@ -97,6 +109,9 @@ def test_presets_ids_kinds_and_urls():
     'http://169.254.10.1', 'http://[fe80::1]/v1', 'http://[fd12:3456::1]:8000', 'http://ollama:11434/v1',
     'http://llm/v1', 'http://gpu-box.local:1234/v1', 'http://server.lan/v1', 'http://host.docker.internal:11434',
     'http://nas.home.arpa/v1', 'localhost:11434/v1', 'http://0.0.0.0:8000',
+    # shorthand spellings of loopback and shared (tailnet) addresses, and credentials in front of the host
+    'http://127.1:8000', 'http://2130706433/v1', 'http://0x7f.1/v1', 'http://' + '.'.join(['100', '100', '1', '2']) + ':11434',
+    'http://user:pw' + '@localhost:11434/v1', 'http://[::ffff:127.0.0.1]/v1', 'http://localhost./v1',
 ])
 def test_is_local_true(url):
     assert is_local(url) is True
@@ -104,7 +119,8 @@ def test_is_local_true(url):
 
 @pytest.mark.parametrize('url', [
     '', '   ', 'https://api.openai.com/v1', 'https://api.anthropic.com', 'https://openrouter.ai/api/v1',
-    'http://8.8.8.8/v1', 'http://[2606:4700::1111]/v1', 'https://localhost.example.com/v1', 'https://my.lan.example.org',
+    'http://8.8.8.8/v1', 'http://[2606:4700::1111]/v1', 'http://134744072/v1', 'http://100.128.0.1/v1',
+    'http://user' + '@api.openai.com/v1', 'https://localhost.example.com/v1', 'https://my.lan.example.org',
 ])
 def test_is_local_false(url):
     assert is_local(url) is False

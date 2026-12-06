@@ -8,12 +8,14 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
+from .broker_list import BrokerList
 from .config import Settings
 from .db import Database
 from .errors import Problem
 
 MAX_PEOPLE = 10
-PER_PERSON_TABLES = ('request_snapshots', 'request_events', 'custom_removals', 'reports', 'runs', 'approvals', 'tasks', 'task_runs')
+PER_PERSON_TABLES = ('request_snapshots', 'request_events', 'custom_removals', 'reports', 'runs', 'approvals', 'tasks', 'task_runs', 'send_log', 'mailbox_state')
+PER_PERSON_SETTINGS = ('pacing:', 'inbox:', 'inboxlast:', 'inboxlisted:', 'sendjob:')
 
 
 @dataclass
@@ -40,6 +42,7 @@ class People:
         self.db = db
         self.settings = settings
         self.vault = vault
+        self.broker_list = BrokerList(settings.data_dir, db, lambda: [self.engine_home(person.id) for person in self.list()])
 
     def engine_home(self, person_id: str) -> Path:
         path = self.settings.data_dir / 'people' / person_id / 'engine'
@@ -76,7 +79,7 @@ class People:
         position = (self.db.scalar('SELECT MAX(position) FROM people') or 0) + 1
         self.db.execute('INSERT INTO people (id, display_name, position, created_at) VALUES (?, ?, ?, ?)',
                         (person_id, name, position, int(time.time())))
-        self.engine_home(person_id)
+        self.broker_list.seed(self.engine_home(person_id))
         return self.require(person_id)
 
     def rename(self, person_id: str, display_name: str) -> Person:
@@ -111,7 +114,9 @@ class People:
             conn.execute('DELETE FROM conversations WHERE person_id = ?', (person_id,))
             for table in PER_PERSON_TABLES:
                 conn.execute(f'DELETE FROM {table} WHERE person_id = ?', (person_id,))
+            for prefix in PER_PERSON_SETTINGS:
+                conn.execute('DELETE FROM settings WHERE key = ?', (prefix + person_id,))
             conn.execute('DELETE FROM people WHERE id = ?', (person_id,))
         if self.vault is not None:
-            self.vault.set_smtp_password(person_id, None)
+            self.vault.forget_person(person_id)  # the mailbox password and any other credential of theirs
         shutil.rmtree(self.settings.data_dir / 'people' / person_id, ignore_errors=True)

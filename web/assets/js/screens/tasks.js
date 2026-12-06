@@ -2,7 +2,7 @@ import { api, onEvent } from '../api.js';
 import { debounce, h, moment, relative, replace } from '../dom.js';
 import { attempt, button, checkbox, chip, confirmDialog, empty, failed, field, input, link, loading, measured, pageHead, panel, select, table, textarea } from '../ui.js';
 
-const RUN_TONE = { running: 'cool', succeeded: 'ok', failed: 'bad', waiting_approval: 'person', stopped: 'neutral', skipped: 'neutral' };
+const RUN_TONE = { running: 'cool', succeeded: 'ok', failed: 'bad', waiting_approval: 'person', waiting_unlock: 'person', stopped: 'neutral', skipped: 'neutral' };
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 export async function render(ctx) {
@@ -117,6 +117,7 @@ async function runDetail(ctx, runId) {
         h('dt', null, 'Finished'), h('dd', null, run.finished_at ? measured(moment(run.finished_at), 'measured--cool') : 'not yet'),
         h('dt', null, 'Trigger'), h('dd', null, run.trigger),
         run.conversation_id ? [h('dt', null, 'Conversation'), h('dd', null, link('Open the agent\'s steps', `#/p/${personId}/agent/${run.conversation_id}`))] : null)),
+      run.status === 'waiting_unlock' ? panel('Waiting for unlock', h('p', null, 'This needs a secret (the mailbox password or the model key) and the vault is locked. It runs by itself once you unlock the vault with your password.'), { lead: true }) : null,
       run.status === 'waiting_approval' ? panel('Waiting for you', h('p', null, 'This run waits for your approval. ', link('Decide it on the Agent screen', `#/p/${personId}/agent`, { kind: 'primary' })), { lead: true }) : null,
       panel('Log', run.log ? h('pre', { class: 'log' }, run.log) : empty('Nothing logged yet.')));
   };

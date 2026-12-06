@@ -86,6 +86,25 @@ MIGRATIONS: list[str] = [
     );
     CREATE TABLE login_attempts (id INTEGER PRIMARY KEY AUTOINCREMENT, address TEXT NOT NULL, at INTEGER NOT NULL);
     """,
+    # 2: v2 (sending limits, mailbox state, broker sources)
+    """
+    CREATE TABLE send_log (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, person_id TEXT NOT NULL, mailbox TEXT NOT NULL, at INTEGER NOT NULL,
+        how TEXT NOT NULL CHECK (how IN ('auto', 'manual')), ref TEXT
+    );
+    CREATE INDEX send_log_mailbox ON send_log (person_id, mailbox, at);
+
+    CREATE TABLE mailbox_state (
+        person_id TEXT NOT NULL, mailbox TEXT NOT NULL, first_used_at INTEGER, paused_until INTEGER,
+        reduced_until INTEGER, pause_reason TEXT, next_send_at INTEGER,
+        PRIMARY KEY (person_id, mailbox)
+    );
+
+    CREATE TABLE broker_sources (
+        key TEXT PRIMARY KEY, name TEXT NOT NULL, kind TEXT NOT NULL, count INTEGER NOT NULL DEFAULT 0,
+        updated_at INTEGER, page TEXT, file_name TEXT
+    );
+    """,
 ]
 
 

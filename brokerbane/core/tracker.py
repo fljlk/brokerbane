@@ -89,12 +89,20 @@ def mark_sent(state, refs):
     return done
 
 
-def send_all(state, limit=20, password=None):
+def mail_key(item):
+    """How the outbox names a letter: the reference, or REF:LABEL for a follow-up."""
+    return item['ref'] if item['label'] == 'request' else item['ref'] + ':' + item['label']
+
+
+def send_all(state, limit=20, password=None, only=None, count=None):
     """Send what is waiting: follow-ups first, then first letters, up to the limit. Each one is recorded the moment
     the mail server accepts it and the record is saved, so stopping half way never sends anything twice.
-    An address the server refuses is a bounce, as if they had written back, and never holds up the rest."""
+    An address the server refuses is a bounce, as if they had written back, and never holds up the rest.
+    `only` keeps it to those letters (by `mail_key`); `count` sends at most that many, however many are waiting."""
     profile = person.need_profile(state)
     items, done = records.unsent(state), []
+    if only is not None:
+        items = [i for i in items if mail_key(i) in only]
     items = [i for i in items if i['label'] != 'request'] + [i for i in items if i['label'] == 'request'][:limit]
 
     def accepted(item, bounced=False):
@@ -112,7 +120,7 @@ def send_all(state, limit=20, password=None):
         storage.save(state)
 
     try:
-        outbound.smtp_send(profile, items, password, accepted)
+        outbound.smtp_send(profile, items, password, accepted, limit=count)
     except (OSError, smtplib.SMTPException) as problem:
         if done:
             raise errors.Oops(str(len(done)) + ' sent and recorded, then it stopped: ' + outbound.explain(problem) + ' Run "send" again for the rest; nothing will be sent twice.')
@@ -199,7 +207,9 @@ def routine(state, limit=20, send=False, read=False):
     prepare_forms(state, limit)
     if read:
         try:
-            done['notes'].append(str(len(inbound.inbox(state))) + ' new replies read from your mailbox.')
+            found = inbound.inbox(state)
+            done['notes'] += [item['meaning'] for item in found if item['kind'] == 'missing_folder']
+            done['notes'].append(str(sum(1 for item in found if item['kind'] != 'missing_folder')) + ' new replies read from your mailbox.')
         except (errors.Oops, OSError) as problem:
             done['notes'].append('Your mailbox was not read: ' + str(problem)[:200])
     chased = chase(state)
@@ -207,7 +217,7 @@ def routine(state, limit=20, send=False, read=False):
     done['reminders_written'], done['complaints_ready'] = len(chased['reminders']), len(chased['complaints'])
     done['waiting_to_send'], done['send_page'], done['forms_page'] = len(records.unsent(state)), pages.write_send_page(state), pages.write_forms_page(state)
     if send:
-        if not context.password():
+        if not context.credential():
             done['notes'].append('Nothing was sent: ' + context.password_needed('Sending on a schedule') + ' Or open the send page.')
         else:
             done['sent'] = send_all(state, max(limit, 20))  # letters already waiting go out whatever today's limit for new ones

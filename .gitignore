@@ -10,7 +10,7 @@ dist/
 .ruff_cache/
 
 # Local data (never commit a person's details)
-data/
+/data/
 .brokerbane/
 *.db
 *.db-wal

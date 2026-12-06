@@ -12,6 +12,12 @@ for name in ('FDB_SMTP_PASS', 'BROKERBANE_LLM_API_KEY', 'BROKERBANE_PASSWORD', '
     os.environ.pop(name, None)
 
 
+@pytest.fixture(autouse=True)
+def cheap_vault_key(monkeypatch):
+    """The vault's key derivation is deliberately slow; tests use the same code with a small cost."""
+    monkeypatch.setattr('brokerbane.vault.KDF_N', 2 ** 10)
+
+
 @pytest.fixture
 def settings(tmp_path):
     from brokerbane.config import Settings
@@ -32,7 +38,9 @@ def db(settings):
 def vault(settings):
     from brokerbane.vault import SecretStore
 
-    return SecretStore(settings.data_dir / 'secrets.json')
+    store = SecretStore(settings.data_dir / 'secrets.json')
+    store.unlock('a long test passphrase')  # created and open, as after the first sign-in
+    return store
 
 
 @pytest.fixture

@@ -36,7 +36,7 @@ def set_up_person(gateway, person_id: str, profile: dict[str, Any] | None = None
     gateway.run(person_id, load_registry)
 
 
-def stand_in_smtp(monkeypatch, seen: dict[str, Any], on_login=None):
+def stand_in_smtp(monkeypatch, seen: dict[str, Any], on_login=None, on_send=None):
     class Server:
         def __init__(self, host, port, local_hostname=None, timeout=None, context=None):
             seen['host'] = (host, port)
@@ -56,6 +56,8 @@ def stand_in_smtp(monkeypatch, seen: dict[str, Any], on_login=None):
                 on_login()
 
         def send_message(self, message):
+            if on_send:
+                on_send(message)  # a test makes the server refuse by raising here
             seen.setdefault('messages', []).append(message)
 
     monkeypatch.setattr(smtplib, 'SMTP', Server)

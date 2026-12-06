@@ -34,10 +34,19 @@ class Actions:
 
     async def run(self, person_id: str, name: str, args: dict[str, Any] | None = None, *, trigger: str = 'agent') -> Any:
         args = dict(args or {})
+        if name == 'fdb_send' and self.s.gateway.handsoff(person_id):
+            raise Problem('Hands-off mode is on for this person, so nothing is sent from their mailbox here. '
+                          'Send each letter by hand from the Outbox: every letter has a button for it.')
+        if name == 'fdb_send':  # an approved send is a paced job: one letter at a time, within the mailbox's caps (sender.py)
+            result = await self.s.sender.start(person_id, int(args.get('limit') or 20))
+            self.s.bus.publish('state', person_id=person_id, tool=name)
+            return self.s.vault.redact(result)
         if name.startswith('fdb_'):
             result = service_view(await self.s.gateway.acall_tool(person_id, name, args), str(self.s.people.engine_home(person_id)))
             if name == 'fdb_import_brokers' or (name == 'fdb_routine'):
                 self.s.refresh_registry_flags_soon()
+            if name == 'fdb_check_inbox':
+                self.s.inbox.record(person_id, result)  # what it found, and what it only lists for the person
             self.s.bus.publish('state', person_id=person_id, tool=name)
             return result
         handler = getattr(self, '_' + name, None)

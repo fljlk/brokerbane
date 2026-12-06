@@ -9,6 +9,7 @@ from __future__ import annotations
 import contextlib
 import os
 from contextvars import ContextVar
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -21,6 +22,16 @@ class Mail:
     smtp_user: str | None = None
     smtp_ssl: bool | None = None
     imap_host: str | None = None
+    imap_port: int | None = None
+    imap_security: str | None = None  # 'ssl' (the default) or 'starttls'
+    provider: str | None = None       # a catalogue provider the person chose, when the domain does not say
+    method: str | None = None         # the sign-in method the person chose (see brokerbane/mailboxes.py)
+    oauth_token: str | Callable[[], str | None] | None = None  # a Microsoft access token, or a function that fetches one
+    pinned: bool = False              # the server's own certificate is trusted by fingerprint (Proton Bridge)
+    tls_pin: str | None = None        # SHA-256 of that certificate, lower-case hex
+    folders: tuple[str, ...] | None = None  # the mail folders replies are read from (None: INBOX, as the command line does)
+    reply_plus: bool = False          # letters carry a Reply-To of the sender's address with +brokerbane added (where the provider allows it)
+    read_as: str | None = None        # read replies from this other mailbox (a forwarding mailbox) instead of the sender's own
 
 
 @dataclass(frozen=True)
@@ -62,7 +73,10 @@ def home() -> tuple[Path, bool]:
 
 def password() -> str | None:
     context = current()
-    return context.mail.password if context is not None else _env('FDB_SMTP_PASS')
+    if context is None:
+        return _env('FDB_SMTP_PASS')
+    value = context.mail.password
+    return value() if callable(value) else value  # the service passes a getter, so the vault is opened only when needed
 
 
 def smtp_host() -> str | None:
@@ -76,10 +90,10 @@ def set_smtp_host(host: str) -> None:
         os.environ['FDB_SMTP_HOST'] = host
 
 
-def smtp_port() -> int:
+def smtp_port(default: int = 587) -> int:
     context = current()
     value = context.mail.smtp_port if context is not None else _env('FDB_SMTP_PORT')
-    return int(value or 587)
+    return int(value or default)
 
 
 def smtp_ssl() -> bool:
@@ -97,16 +111,90 @@ def imap_host() -> str | None:
     return context.mail.imap_host if context is not None else _env('FDB_IMAP_HOST')
 
 
+def imap_port() -> int | None:
+    context = current()
+    return context.mail.imap_port if context is not None else None
+
+
+def imap_security() -> str | None:
+    context = current()
+    return context.mail.imap_security if context is not None else None
+
+
+def provider() -> str | None:
+    context = current()
+    return context.mail.provider if context is not None else None
+
+
+def method() -> str | None:
+    context = current()
+    return context.mail.method if context is not None else None
+
+
+def oauth_token() -> str | None:
+    """The Microsoft access token, when this person signs in that way. Fetching it may renew it, so ask only when signing in."""
+    context = current()
+    token = context.mail.oauth_token if context is not None else None
+    return token() if callable(token) else token
+
+
+def pinned() -> bool:
+    context = current()
+    return bool(context is not None and context.mail.pinned)
+
+
+def tls_pin() -> str | None:
+    context = current()
+    return context.mail.tls_pin if context is not None else None
+
+
+def folders() -> tuple[str, ...]:
+    """The folders replies are read from: the ones chosen for inbox tracking in the service, INBOX on the command line."""
+    context = current()
+    chosen = context.mail.folders if context is not None else None
+    return tuple(chosen) if chosen else ('INBOX',)
+
+
+def reply_plus() -> bool:
+    context = current()
+    return bool(context is not None and context.mail.reply_plus)
+
+
+def read_as() -> str | None:
+    context = current()
+    return context.mail.read_as if context is not None else None
+
+
 def again_days(default: int) -> int:
     context = current()
     return context.again_days if context is not None and context.again_days is not None else default
+
+
+def credential() -> bool:
+    """Whether there is anything to sign in with: a password (app password, Bridge password or token) or a Microsoft access token."""
+    return bool(password() or oauth_token())
+
+
+CREDENTIALS = {'oauth_microsoft': 'the Microsoft sign-in, which only the person can approve', 'bridge': 'the Proton Bridge password, which only the person can copy from Bridge',
+               'token': 'the Proton SMTP token, which only the person can create'}
+
+
+def effective_method() -> str | None:
+    """The sign-in method chosen in Settings, or the one the person's provider uses when nothing was chosen yet."""
+    if method():
+        return method()
+    from .. import mailboxes
+    from . import storage
+    return mailboxes.servers((storage.load().get('profile') or {}).get('email'), provider()).get('method')
 
 
 def password_needed(doing: str) -> str:
     """How to give the tool a mailbox app password, worded for where it runs."""
     context = current()
     if context is not None and context.service:
-        return doing + ' needs the mailbox app password, which only the person can create. Add it in Settings (mailbox).'
+        if effective_method() == 'manual':
+            return doing + ' is not possible for this mailbox: its provider lets no other program sign in, so its letters are sent by hand.'
+        return doing + ' needs ' + CREDENTIALS.get(effective_method(), 'the mailbox app password, which only the person can create') + '. Add it in Settings (mailbox).'
     return doing + ' needs FDB_SMTP_PASS set to an app password, which only the person can create.'
 
 

@@ -10,6 +10,14 @@ from fastapi.staticfiles import StaticFiles
 
 from . import __version__
 from .api import router
+from .api_brokers import router as brokers_router
+from .api_inbox import router as inbox_router
+from .api_llm import OPEN_CALLBACK
+from .api_llm import router as llm_router
+from .api_mail import router as mail_router
+from .api_pacing import router as pacing_router
+from .api_places import router as places_router
+from .api_vault import router as vault_router
 from .auth import COOKIE, Auth
 from .config import Settings
 from .core import storage
@@ -17,7 +25,7 @@ from .errors import Problem
 from .paths import WEB_DIR
 from .services import Services
 
-OPEN_API = ('/api/auth/state', '/api/auth/setup', '/api/auth/login')
+OPEN_API = ('/api/auth/state', '/api/auth/setup', '/api/auth/login', OPEN_CALLBACK)  # the callback is authorized by its state cookie
 SECURITY_HEADERS = {
     'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY',
     'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
@@ -74,6 +82,13 @@ def create_app(settings: Settings | None = None, *, services: Services | None = 
         return JSONResponse(body, status_code=200 if engine_ok and database_ok else 503)
 
     app.include_router(router)
+    app.include_router(mail_router)
+    app.include_router(vault_router)
+    app.include_router(brokers_router)
+    app.include_router(places_router)
+    app.include_router(pacing_router)
+    app.include_router(inbox_router)
+    app.include_router(llm_router)
 
     if WEB_DIR.exists():
         app.mount('/assets', StaticFiles(directory=WEB_DIR / 'assets'), name='assets') if (WEB_DIR / 'assets').exists() else None

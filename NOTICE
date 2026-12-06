@@ -11,10 +11,38 @@ tests/core/) is a fork of f*ck_data_brokers:
 
 The fork has been modified: each operation runs in an explicit context (the
 person's folder, mailbox settings and re-request interval) instead of reading
-environment variables, and identifiers name brokerbane. The letters, the laws
-they quote, the reply rules and the broker lists are upstream's work.
+environment variables, and identifiers name brokerbane. The broker list is kept once for
+the whole instance: core/roster.py has one hook (roster.shared) through which the service
+refreshes that list, and core/registry.py has a Vermont reader and lets a registry's website
+and opt-out columns be missing from a file. The letters, the laws they quote, the reply rules
+and the broker lists are upstream's work.
+
+Mailbox changes: core/outbound.py and core/inbound.py read servers from brokerbane's mailbox
+catalogue (brokerbane/data/mail_providers.json) instead of the FREE_MAIL table, split the
+connection into smtp_session and imap_session (with smtp_check and imap_check, which sign in
+and send nothing), and gained a sign-in with a Microsoft access token (XOAUTH2) and a
+server certificate trusted by fingerprint (Proton Bridge). core/context.py carries the
+credential type, token and fingerprint.
+
+Sending and reading changes (sending limits and inbox tracking): core/outbound.py gained a `limit`
+for smtp_send (the service sends one letter a call on its own spacing; with no limit the command line
+still pauses 2 seconds between letters), a Reply-To of the sender's address with +brokerbane added where the
+person turned it on and the provider's catalogue entry allows it, and it no longer records a provider's
+"slow down" refusal of a recipient (421, 4.7.x and the like) as a bounce. core/tracker.py's send_all can be
+kept to named letters and a count. core/inbound.py reads only the folders it is given (INBOX on the command
+line), opens each with EXAMINE (read-only), reports a folder that is missing and never creates one, can sign
+in to a separate forwarding mailbox, and lists a reply the person forwarded by hand instead of ignoring it.
+core/context.py carries the folders, the sub-address switch and the forwarding mailbox's address, and
+core/addresses.py has the sub-address helper.
 
 To see what upstream changed since the fork:  python scripts/upstream_changes.py
 
 The broker list is a public record published by the State of California (with
-the Oregon and Texas registries) and is not covered by either licence.
+the Oregon, Texas and Vermont registries) and is not covered by either licence.
+
+The place field's gazetteer (brokerbane/data/places.sqlite, built by scripts/build_places.py) is
+derived from GeoNames (https://www.geonames.org/): cities1000, admin1CodesASCII and countryInfo.
+  Licence:  Creative Commons Attribution 4.0 (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
+  Changes:  rows are filtered (Latin-script alternate names only, a few per place), regions and
+            countries are added as entries of their own, and the result is indexed for search.
+The build date and the hash of each source file are recorded inside the file.

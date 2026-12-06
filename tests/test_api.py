@@ -136,9 +136,9 @@ def test_llm_settings_never_return_the_key_and_disclose(signed_in, services):
     body = response.json()
     assert body['kind'] == 'openai' and body['base_url'] == 'https://api.openai.com/v1' and body['key_set'] is True
     assert 'sk-not-a-real-key' not in response.text and 'sk-not-a-real-key' not in signed_in.get('/api/settings').text
-    assert body['local'] is False and 'api.openai.com will receive your name' in body['disclosure']
+    assert body['local'] is False and 'api.openai.com receives your name' in body['disclosure']
     local = signed_in.put('/api/settings/llm', json={'preset': 'ollama', 'kind': 'openai', 'base_url': 'http://localhost:11434/v1', 'model': 'qwen3:14b'}, headers=H).json()
-    assert local['local'] is True and 'own network' in local['disclosure']
+    assert local['local'] is True and 'runs on your network' in local['disclosure']
 
 
 def test_connection_test_uses_the_provider(signed_in):

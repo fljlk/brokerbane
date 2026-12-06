@@ -21,25 +21,28 @@ def rows_of(text):
         raise errors.Oops('The registry file is empty.')
     header = [' '.join(h.lower().split()) for h in rows[0]]
 
-    def column(test):
+    def column(test, required=True):
         for index, title in enumerate(header):
             if test(title):
                 return index
-        raise errors.Oops('The registry changed its columns. Nothing was imported.')
+        if required:
+            raise errors.Oops('The registry changed its columns. Nothing was imported.')
+        return None
 
     return rows[1:], column
 
 
 def cell(row, index):
-    return row[index].strip() if index < len(row) else ''
+    return row[index].strip() if index is not None and index < len(row) else ''
 
 
-def reader(prefix, source, good, columns, rights_of):
+def reader(prefix, source, good, columns, rights_of, optional=()):
     """One reader for every registry. Nothing is invented: a row without a proper number and a name is skipped.
-    `columns` finds the number, name, email, website and rights headings, in that order."""
+    `columns` finds the number, name, email, website and rights headings, in that order. A heading whose position
+    is in `optional` may be missing from the file (brokerbane); every other one must be there."""
     def read(text):
         rows, column = rows_of(text)
-        at, brokers = [column(test) for test in columns], {}
+        at, brokers = [column(test, index not in optional) for index, test in enumerate(columns)], {}
         for row in rows:
             number, name, mail, site, rights = (cell(row, index) for index in at)
             if good(number) and name.split():
@@ -58,6 +61,22 @@ read_oregon = reader('or-', 'oregon registry', re.compile(r'[A-Za-z]+-\d+').full
 read_texas = reader('tx-', 'texas registry', str.isdigit, ['registration number'.__eq__, 'full legal name'.__eq__, 'data broker email address'.__eq__, 'website'.__eq__, 'consumer rights link'.__eq__], page_or_site)
 
 
+def _heading(*words, but=()):
+    return lambda h: any(word in h for word in words) and not any(word in h for word in but)
+
+
+# Vermont's Secretary of State publishes its data broker registrations as a bulk CSV download. brokerbane has not
+# seen a real file, so the headings below are the plausible ones and matched loosely; the number, the name and the email
+# must be found or the file is refused, the website and the opt-out page may be missing.
+read_vermont = reader('vt-', 'vermont registry', re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]*').fullmatch,
+                      [lambda h: (_heading('registration', but=('date', 'year', 'status', 'expir', 'renew'))(h) or h in ('id', 'broker id', 'number', 'registration no.')),
+                       lambda h: _heading('legal business name', 'legal name', 'business name', 'data broker name', 'name of data broker', 'company name', 'entity name', but=('dba', 'doing business', 'trade', 'former', 'contact'))(h) or h == 'name',
+                       _heading('email', 'e-mail'),
+                       _heading('website', 'web address', 'url', but=('opt', 'consumer', 'right', 'privacy', 'exercise')),
+                       lambda h: any(word in h for word in ('opt', 'consumer', 'right', 'privacy')) and any(word in h for word in ('url', 'link', 'website', 'page', 'web')) and 'email' not in h],
+                      page_or_site, optional=(3, 4))
+
+
 # Every place the list comes from. Each is an official public registry: a company is on this list because a
 # government record says it is a data broker, never because a program guessed. Earlier sources win when the same
 # company is registered in more than one place. To add a registry, add a reader above and one line here.
@@ -65,10 +84,12 @@ read_texas = reader('tx-', 'texas registry', str.isdigit, ['registration number'
 # "url" is set only where the registry's website allows programs to fetch the file. Oregon's website asks
 # programs not to fetch from it, and Texas offers its list only as a download from a web page, so a person
 # downloads those two from the official page and runs:  update-list --from or=file.csv --from tx=file.csv
+# Vermont's bulk download is handled the same way (vt=file.csv).
 SOURCES = [
     {'key': 'ca', 'name': 'California Privacy Protection Agency data broker registry', 'page': 'https://cppa.ca.gov/data_broker_registry/', 'url': REGISTRY_URL, 'read': read_registry, 'least': 100},
     {'key': 'or', 'name': 'Oregon Division of Financial Regulation data broker registry', 'page': 'https://dfr.oregon.gov/business/licensing/data-broker-registry', 'url': '', 'read': read_oregon, 'least': 50},
     {'key': 'tx', 'name': 'Texas Secretary of State data broker registry', 'page': 'https://texas-sos.appianportalsgov.com/data-broker-registry', 'url': '', 'read': read_texas, 'least': 50},
+    {'key': 'vt', 'name': 'Vermont Secretary of State data broker registry', 'page': 'https://bizfilings.vermont.gov/online/DatabrokerInquire/', 'url': '', 'read': read_vermont, 'least': 20},
 ]
 REGISTRY_CREDIT = ('Official registries: ' + '; '.join(source['name'] for source in SOURCES) + '.\n'
                    'Additional sources: reviewed international broker reports and platforms checked against their own pages.')

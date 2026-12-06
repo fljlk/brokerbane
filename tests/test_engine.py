@@ -59,7 +59,8 @@ def test_two_people_touch_only_their_own_folders(gateway, people, avery, setting
     assert gateway.profile(sam) is None
     assert gateway.profile(avery)['name'] == PROFILE['name']
     assert (people.engine_home(avery) / 'state.json').exists()
-    assert not (people.engine_home(sam) / 'state.json').exists()
+    assert (people.engine_home(sam) / 'state.json').read_text(encoding='utf-8') != (people.engine_home(avery) / 'state.json').read_text(encoding='utf-8')  # Sam has the broker list, none of Avery's own records
+    assert gateway.state(sam)['requests'] == {} and gateway.profile(sam) is None
     assert 'FDB_HOME' not in os.environ
     assert not (settings.data_dir.parent / '.fuck_data_brokers').exists()
 

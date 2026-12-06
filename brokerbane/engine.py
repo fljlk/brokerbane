@@ -13,6 +13,7 @@ from typing import Any, TypeVar
 
 import anyio
 
+from . import inbox, mailboxes, oauth
 from .core import context as core_context
 from .core import errors as core_errors
 from .core import laws, mcp_server, pages, person, records, roster, storage, tracker
@@ -20,17 +21,18 @@ from .db import Database
 from .errors import Problem
 from .journal import Journal
 from .monitoring import BUCKET_LABEL, again_days, bucket, latest_requests, next_request_at, state_words
+from .pacing import Pacing
 from .people import People
 from .vault import SecretStore
 
 T = TypeVar('T')
 OPEN_STATES = ('sent', 'acknowledged', 'answered')
-MAIL_KEYS = ('smtp_host', 'smtp_port', 'smtp_user', 'smtp_ssl', 'imap_host')
+MAIL_KEYS = ('smtp_host', 'smtp_port', 'smtp_user', 'smtp_ssl', 'imap_host', 'imap_port', 'imap_security', 'provider', 'method')
 
 
 class EngineGateway:
     def __init__(self, db: Database, people: People, vault: SecretStore, journal: Journal | None = None,
-                 env_mail: dict[str, Any] | None = None):
+                 env_mail: dict[str, Any] | None = None, mail_auth: oauth.MicrosoftAuth | None = None):
         self.db = db
         self.people = people
         self.vault = vault
@@ -38,6 +40,9 @@ class EngineGateway:
         self.env_mail = {key: value for key, value in (env_mail or {}).items() if value not in (None, '')}
         self._locks: dict[str, threading.Lock] = {}
         self._locks_guard = threading.Lock()
+        self.mail_auth = mail_auth or oauth.MicrosoftAuth(db, vault)  # Microsoft sign-in for Outlook.com
+        self.mail_creds = mailboxes.Credentials(db, vault, self.mail_auth)  # the credential each sign-in method signs in with
+        self.pacing = Pacing(db, self)  # the sending limits of each person's mailbox
 
     # running operations
     def _lock(self, person_id: str) -> threading.Lock:
@@ -51,23 +56,65 @@ class EngineGateway:
             saved.update(self.env_mail)  # environment overrides belong to the first person, like FDB_SMTP_PASS
         return {key: saved.get(key) for key in MAIL_KEYS}
 
-    def context_for(self, person_id: str) -> core_context.Context:
+    def _mailbox_password(self, person_id: str) -> Any:
+        """Read from the vault only at the moment the core needs it, so work that sends nothing runs while the vault is
+        locked. Hands-off mode means no credential is ever handed over."""
+        if self.handsoff(person_id):
+            return None
+        return lambda: self.vault.smtp_password(person_id)
+
+    # hands-off mode: no mailbox credential is stored, sending is by hand
+    def handsoff(self, person_id: str) -> bool:
+        return bool(self.db.get_setting('handsoff:' + person_id))
+
+    def set_handsoff(self, person_id: str, on: bool) -> None:
+        self.people.require(person_id)
+        self.db.set_setting('handsoff:' + person_id, bool(on))
+        if on:
+            self.vault.forget_person(person_id, keep=(inbox.FORWARD_KEY,))  # a forwarding mailbox for replies is not the sender's credential
+
+    def mailbox_address(self, person_id: str) -> str:
+        """The address letters are sent from, which names the mailbox for the sending limits. Empty before the profile is saved."""
+        return str((self.profile(person_id) or {}).get('email') or '').strip().lower()
+
+    def can_send(self, person_id: str) -> bool:
+        """Whether letters can go out from here for this person: a credential exists and hands-off mode is off."""
+        method = self.mail_settings(person_id).get('method')
+        if self.handsoff(person_id):
+            return False
+        return self.mail_creds.can_send(person_id, method)
+
+    def context_for(self, person_id: str, *, reading: bool = False) -> core_context.Context:
+        """The core context for one person. `reading` is for reading replies: with a forwarding mailbox set, it signs in to
+        that mailbox (its own address, servers and credential) instead of the one letters are sent from."""
         found = self.people.require(person_id)
         mail = self.mail_settings(person_id)
         port = mail.get('smtp_port')
+        tracking = inbox.settings(self.db, person_id)
+        extra: dict[str, Any] = {}
+        forward = inbox.forwarding(self.db, person_id) if reading else None
+        if forward:
+            extra = {'password': lambda: self.vault.get(inbox.FORWARD_KEY + person_id), 'oauth_token': None, 'provider': forward['provider'], 'method': 'app_password',
+                     'imap_host': forward['imap_host'], 'imap_port': forward['imap_port'], 'imap_security': forward['imap_security'], 'smtp_host': None,
+                     'smtp_port': None, 'smtp_user': None, 'smtp_ssl': False, 'pinned': False, 'tls_pin': None, 'read_as': forward['address']}
         return core_context.Context(
             home=self.people.engine_home(person_id),
-            mail=core_context.Mail(password=self.vault.smtp_password(person_id), smtp_host=mail.get('smtp_host') or None,
-                                   smtp_port=int(port) if port else None, smtp_user=mail.get('smtp_user') or None,
-                                   smtp_ssl=bool(mail.get('smtp_ssl')), imap_host=mail.get('imap_host') or None),
+            mail=core_context.Mail(**{
+                'password': self._mailbox_password(person_id), **({} if self.handsoff(person_id) else self.mail_creds.for_core(person_id, mail.get('method'))),
+                'provider': mail.get('provider') or None, 'method': mail.get('method') or None, 'imap_port': int(mail['imap_port']) if mail.get('imap_port') else None,
+                'imap_security': mail.get('imap_security') or None, 'smtp_host': mail.get('smtp_host') or None,
+                'smtp_port': int(port) if port else None, 'smtp_user': mail.get('smtp_user') or None,
+                'smtp_ssl': bool(mail.get('smtp_ssl')), 'imap_host': mail.get('imap_host') or None,
+                'folders': tuple(tracking['folders']), 'reply_plus': tracking['plus'], **extra}),
             again_days=again_days(found.monitoring, found.reinterval_days),
         )
 
-    def run(self, person_id: str, fn: Callable[[], T], *, record: bool = True) -> T:
+    def run(self, person_id: str, fn: Callable[[], T], *, record: bool = True, reading: bool = False) -> T:
         """Run `fn` for one person and journal what it changed. Core errors become plain `Problem`s, secrets redacted."""
-        ctx = self.context_for(person_id)
-        with self._lock(person_id), core_context.use(ctx):
+        ctx = self.context_for(person_id, reading=reading)
+        with self._lock(person_id), core_context.use(ctx), self.people.broker_list.serving():
             try:
+                self.people.broker_list.sync()  # the instance's broker list, merged into this person's copy
                 result = fn()
             except core_errors.Oops as problem:
                 raise Problem(self.vault.redact(str(problem))) from None
@@ -85,7 +132,20 @@ class EngineGateway:
     def call_tool(self, person_id: str, name: str, args: dict[str, Any] | None = None) -> Any:
         if name not in {tool[0] for tool in mcp_server.TOOLS}:
             raise Problem('Unknown tool: ' + str(name))
-        return self.run(person_id, lambda: mcp_server.call_tool(name, dict(args or {})))
+        reading = name == 'fdb_check_inbox' or (name == 'fdb_routine' and str((args or {}).get('read_inbox', '')).strip().lower() in ('yes', 'true', '1'))
+        return self.run(person_id, lambda: mcp_server.call_tool(name, dict(args or {})), reading=reading)
+
+    def send_one(self, person_id: str, key: str) -> list[str]:
+        """Send exactly one waiting letter (named as the outbox names it) on its own connection: the paced job's step."""
+        def work() -> list[str]:
+            with storage.one_at_a_time():
+                state = storage.load()
+                if not core_context.credential():
+                    raise core_errors.Oops(core_context.password_needed('Sending from here'))
+                done = tracker.send_all(state, only={key}, count=1)
+                storage.save(state)
+                return done
+        return self.run(person_id, work)
 
     async def acall_tool(self, person_id: str, name: str, args: dict[str, Any] | None = None) -> Any:
         return await anyio.to_thread.run_sync(lambda: self.call_tool(person_id, name, args))

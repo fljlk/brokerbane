@@ -1,6 +1,12 @@
 import { api } from '../api.js';
 import { h, replace } from '../dom.js';
-import { attempt, button, checkbox, chip, confirmDialog, failed, field, input, link, loading, pageHead, panel, select } from '../ui.js';
+import { placeField } from '../placefield.js';
+import { vaultPanel } from './vault.js';
+import { attempt, button, checkbox, confirmDialog, failed, field, input, link, loading, pageHead, panel, select } from '../ui.js';
+import { modelPanel } from './model.js';
+import { mailPanel } from './mailbox.js';
+import { limitsPanel } from './limits.js';
+import { inboxPanel } from './inbox.js';
 
 export async function render(ctx) {
   const { root, base, person, store } = ctx;
@@ -13,10 +19,13 @@ export async function render(ctx) {
     h('div', { class: 'stack' },
       profilePanel(ctx, profile, store),
       mailPanel(ctx, mail),
+      limitsPanel(ctx),
+      inboxPanel(ctx),
       monitoringPanel(ctx, person),
-      modelPanel(ctx, settings),
+      modelPanel(ctx, settings, () => render(ctx)),
       autonomyPanel(ctx, settings),
       peoplePanel(ctx),
+      vaultPanel(ctx),
       instancePanel(ctx, settings)));
   return null;
 }
@@ -27,52 +36,23 @@ function profilePanel(ctx, profile, store) {
     name: input({ name: 'name', autocomplete: 'name', value: p.name || '', required: true }),
     email: input({ name: 'email', type: 'email', autocomplete: 'email', value: p.email || '', required: true }),
     email2: input({ name: 'email2', type: 'email', autocomplete: 'off', value: p.email2 || '' }),
-    city: input({ name: 'city', autocomplete: 'address-level2', value: p.city || '' }),
-    region: input({ name: 'region', autocomplete: 'address-level1', value: p.region || '' }),
-    country: input({ name: 'country', autocomplete: 'country-name', value: p.country || '' }),
     place: select([['', 'Choose where you live'], ...store.instance.places.map((pl) => [pl.key, `${pl.label} (${pl.law})`])], p.place || '', { name: 'place', required: true }),
   };
+  const where = placeField({ profile: p, lawSelect: f.place });
   const form = h('form', { class: 'stack-s' },
     h('div', { class: 'grid-fields' },
       field('Full legal name', f.name, 'As brokers file you.'), field('Email address', f.email, 'Brokers reply here, and letters are sent from it.'),
-      field('Another email they may hold', f.email2, 'Optional.'), field('City', f.city), field('State or region', f.region), field('Country', f.country),
-      field('Where you live', f.place, 'Decides which law the letters quote.')),
+      field('Another email they may hold', f.email2, 'Optional.')),
+    where.el,
     h('p', { class: 'muted' }, 'Brokers get your name, email addresses and city. Never a street address, a birthday or an ID: brokerbane does not ask for them.'),
     button(profile ? 'Save my details' : 'Save and start', null, { kind: 'primary', type: 'submit' }));
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    const body = Object.fromEntries(Object.entries(f).map(([k, el]) => [k, el.value.trim()]));
+    if (!where.check()) return;
+    const body = { ...Object.fromEntries(Object.entries(f).map(([k, el]) => [k, el.value.trim()])), ...where.values() };
     await attempt(() => api.put(`${ctx.base}/profile`, body), 'Saved. Letters will be written with these details.');
   });
   return panel('Who the letters are from', form, { lead: !profile });
-}
-
-function mailPanel(ctx, mail) {
-  const password = input({ type: 'password', name: 'app-password', autocomplete: 'off', placeholder: mail.password_source ? 'stored: type to replace' : 'paste the app password' });
-  const host = input({ value: mail.smtp_host || '', placeholder: 'chosen from your address when known', autocomplete: 'off' });
-  const port = input({ type: 'number', value: mail.smtp_port || '', placeholder: '587', inputmode: 'numeric' });
-  const imap = input({ value: mail.imap_host || '', placeholder: 'chosen from the sending server', autocomplete: 'off' });
-  const fromEnv = mail.password_source === 'environment';
-  const form = h('form', { class: 'stack-s' },
-    h('p', null, 'To send letters and read replies from here, brokerbane signs in to your own mailbox with an app password, which you create in your email account\'s security settings. Without one, send each letter from your mail app; the outbox has a button for each.'),
-    h('p', null, 'Status: ', fromEnv ? chip('set by the environment', 'cool') : mail.password_source ? chip('stored', 'ok') : chip('none', 'neutral')),
-    fromEnv ? null : field('App password', password, 'Kept in a file only this server can read. It is never shown again, never sent to a model.'),
-    h('details', null, h('summary', null, 'Mail server settings for providers brokerbane does not know'),
-      h('div', { class: 'grid-fields' }, field('Sending server (SMTP)', host), field('Port', port, '465 for servers that only take encrypted connections.'), field('Reading server (IMAP)', imap))),
-    h('div', { class: 'row' }, button('Save', null, { kind: 'primary', type: 'submit' }),
-      mail.password_source === 'stored' ? button('Remove the password', async () => {
-        if (await confirmDialog({ title: 'Remove the app password?', body: h('p', null, 'Sending and inbox reading from here stop until you add one again.'), confirm: 'Remove', kind: 'secondary' })) {
-          await attempt(() => api.put(`${ctx.base}/mail`, { remove_password: true }), 'Removed.'); render(ctx);
-        }
-      }, { kind: 'quiet' }) : null));
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const body = { smtp_host: host.value.trim(), smtp_port: port.value ? Number(port.value) : null, imap_host: imap.value.trim() };
-    if (password.value) body.password = password.value;
-    const saved = await attempt(() => api.put(`${ctx.base}/mail`, body), 'Saved.');
-    if (saved) { password.value = ''; render(ctx); }
-  });
-  return panel('Mailbox', form);
 }
 
 function monitoringPanel(ctx, person) {
@@ -88,47 +68,6 @@ function monitoringPanel(ctx, person) {
     if (saved) await ctx.refreshInstance();
   });
   return panel('Monitoring and reports', form);
-}
-
-function modelPanel(ctx, settings) {
-  const llm = settings.llm;
-  const locked = new Set(llm.locked || []);
-  const preset = select([['', 'Choose a provider'], ...settings.presets.map((p) => [p.id, p.name])], llm.preset || '', { name: 'preset', disabled: locked.size === 3 });
-  const kind = select([['openai', 'OpenAI-compatible API'], ['anthropic', 'Anthropic Messages API']], llm.kind || 'openai', { disabled: locked.has('kind') });
-  const url = input({ type: 'url', value: llm.base_url || '', placeholder: 'https://… or http://localhost:11434/v1', disabled: locked.has('base_url'), autocomplete: 'off' });
-  const model = input({ value: llm.model || '', placeholder: 'model name', disabled: locked.has('model'), autocomplete: 'off' });
-  const key = input({ type: 'password', autocomplete: 'off', placeholder: llm.key_set ? 'stored: type to replace' : 'API key, if the provider needs one', disabled: llm.key_source === 'environment' });
-  const result = h('p', { 'aria-live': 'polite' });
-  const disclosure = h('p', { class: ['callout', llm.local ? 'callout--ok' : 'callout--person'] }, llm.disclosure || 'Choose a provider to see who would receive your details.');
-  preset.addEventListener('change', () => {
-    const p = settings.presets.find((x) => x.id === preset.value);
-    if (!p) return;
-    if (!locked.has('kind')) kind.value = p.kind;
-    if (!locked.has('base_url')) url.value = p.base_url;
-    if (!locked.has('model')) model.placeholder = p.model_placeholder || 'model name';
-  });
-  const values = () => ({ preset: preset.value || undefined, kind: kind.value, base_url: url.value.trim(), model: model.value.trim(), ...(key.value ? { api_key: key.value } : {}) });
-  const form = h('form', { class: 'stack-s' },
-    h('p', null, 'The agent needs a language model it can call tools with. Any OpenAI-compatible endpoint works (OpenAI, OpenRouter, Groq, Mistral, Together, Ollama, LM Studio, vLLM, llama.cpp), and so does the Anthropic API. A local model keeps your details on your network.'),
-    h('div', { class: 'grid-fields' }, field('Provider', preset), field('Kind', kind), field('Address', url), field('Model', model), field('API key', key, llm.key_source === 'environment' ? 'Set by the environment.' : 'Kept in a file only this server can read. Never shown again.')),
-    locked.size ? h('p', { class: 'muted' }, 'Some values are set by the environment and cannot be changed here.') : null,
-    disclosure,
-    h('div', { class: 'row' },
-      button('Test the connection', async () => {
-        result.textContent = 'Testing…';
-        const r = await attempt(() => api.post('/api/settings/llm/test', values()));
-        result.textContent = r ? r.message : '';
-        result.className = r && r.ok ? 'ok-text' : 'bad-text';
-      }),
-      button('Save', null, { kind: 'primary', type: 'submit' }),
-      llm.key_source === 'stored' ? button('Remove the key', async () => { await attempt(() => api.put('/api/settings/llm', { api_key: null }), 'Key removed.'); render(ctx); }, { kind: 'quiet' }) : null),
-    result);
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const saved = await attempt(() => api.put('/api/settings/llm', values()), 'Saved.');
-    if (saved) { key.value = ''; await ctx.refreshInstance(); render(ctx); }
-  });
-  return panel('Language model', form);
 }
 
 function autonomyPanel(ctx, settings) {

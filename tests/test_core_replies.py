@@ -282,6 +282,7 @@ def test_inbox_is_read_only_and_mail_from_another_domain_changes_nothing(gateway
     calls = []
     monkeypatch.setattr(inbound.inbox, '__defaults__', (None, mailbox(box, calls)))  # the tool's own connect, swapped for the stand-in
     vault.set_smtp_password(avery, 'app-password-for-test')
+    gateway.db.set_setting('inbox:' + avery, {'folders': ['INBOX']})  # the service reads only the chosen folders; the default is brokerbane
 
     found = gateway.call_tool(avery, 'fdb_check_inbox', {})
     kinds = {item['ref']: item['kind'] for item in found['replies']}

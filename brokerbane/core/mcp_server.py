@@ -81,14 +81,16 @@ def run_tool(name, args):
                          for r in state['requests'].values() if records.form_waiting(r)],
                'page_for_the_person': pages.write_forms_page(state)}
     elif name == 'fdb_check_inbox':
-        if not context.password():
+        if not context.credential():
             raise errors.Oops(context.password_needed('Reading the mailbox from here') + ' Without it, ask them to paste each reply and use fdb_read_reply.')
         found = inbound.inbox(state)
-        out = {'new_replies': len(found), 'replies': found}
+        out = {'new_replies': sum(1 for item in found if item['kind'] != 'missing_folder'), 'replies': found}
+        if any(item['kind'] == 'missing_folder' for item in found):
+            out['missing_folders'] = [item['folder'] for item in found if item['kind'] == 'missing_folder']
         if any(item['answer'] for item in found):
             out.update(send_page=pages.write_send_page(state), next='Answers are written, not sent. Show them to the person and ask before fdb_send.')
     elif name == 'fdb_send':
-        if not context.password():
+        if not context.credential():
             raise errors.Oops(context.password_needed('Sending from here') + ' Without it, give them ' + context.send_page_hint(pages.write_send_page(state)) + '.')
         out = {'sent': tracker.send_all(state, int(args.get('limit') or 20))}
     else:

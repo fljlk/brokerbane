@@ -15,15 +15,19 @@ from .config import Settings
 from .custom import CustomRemovals
 from .db import Database
 from .engine import EngineGateway
-from .errors import Problem
+from .errors import Problem, VaultLocked
 from .events import EventBus
+from .inbox import InboxTracking
 from .journal import Journal
-from .llm import ConnectionConfig, is_local, make_provider
-from .llm.presets import get_preset
+from .llm import ConnectionConfig, make_provider
+from .llm.presets import disclosure, get_preset
+from .oauth import MicrosoftAuth
 from .people import People
+from .places import PlaceSearch
 from .reports import Reports
+from .sender import Sender
 from .tasks import TaskRunner
-from .vault import SecretStore
+from .vault import IDLE_CHOICES, SecretStore
 
 LLM_FIELDS = ('kind', 'base_url', 'model')
 ENV_LLM = {'kind': 'llm_kind', 'base_url': 'llm_base_url', 'model': 'llm_model'}
@@ -35,6 +39,8 @@ class Services:
         self.network = network
         self.db = Database(settings.data_dir / 'brokerbane.db')
         self.vault = SecretStore.from_env(settings.data_dir / 'secrets.json')
+        self.vault.idle_seconds = IDLE_CHOICES.get(self.db.get_setting('vault_idle') or 'restart')
+        self.vault.on_unlock = self.resume_waiting
         self.people = People(self.db, settings, self.vault)
         first = self.people.ensure_one('Me')
         self.vault.set_first_person(first.id)
@@ -42,15 +48,21 @@ class Services:
                     'smtp_user': os.environ.get('FDB_SMTP_USER'), 'smtp_ssl': os.environ.get('FDB_SMTP_SSL') == '1' or None,
                     'imap_host': os.environ.get('FDB_IMAP_HOST')}
         self.journal = Journal(self.db)
-        self.gateway = EngineGateway(self.db, self.people, self.vault, self.journal, env_mail=env_mail)
+        self.gateway = EngineGateway(self.db, self.people, self.vault, self.journal, env_mail=env_mail,
+                                     mail_auth=MicrosoftAuth(self.db, self.vault, settings.ms_client_id))
         self.bus = EventBus()
+        self.places = PlaceSearch(self.db)
         self.custom = CustomRemovals(self.db, self.gateway, fetcher)
         self.reports = Reports(self.db, self.gateway, self.journal)
         self.actions = Actions(self)
         self.approvals = Approvals(self)
         self.agent = Agent(self)
         self.tasks = TaskRunner(self)
+        self.pacing = self.gateway.pacing  # the sending limits (pacing.py)
+        self.sender = Sender(self)         # approved batches, sent one letter at a time
+        self.inbox = InboxTracking(self)   # reading replies from the chosen folders
         self.provider_factory = provider_factory or make_provider
+        self.llm_transport = None  # an httpx transport for model lists, discovery and OpenRouter sign-in (tests)
         for found in self.people.list():
             self.tasks.ensure_report_task(found.id)
         self._flags_lock = threading.Lock()
@@ -90,15 +102,12 @@ class Services:
         base_url = saved.get('base_url') or ''
         if saved.get('kind') == 'anthropic' and not base_url:
             base_url = 'https://api.anthropic.com'
-        local = is_local(base_url) if base_url else False
-        host = base_url.split('://', 1)[-1].split('/', 1)[0] if base_url else ''
+        said = disclosure(base_url)
         return {
             'preset': saved.get('preset'), 'kind': saved.get('kind'), 'base_url': saved.get('base_url') or '', 'model': saved.get('model') or '',
-            'key_set': bool(key_source), 'key_source': key_source, 'locked': locked, 'configured': self.llm_config() is not None,
-            'local': local,
-            'disclosure': ('This model runs on your own network: your details stay there.' if local else
-                           f'{host or "The provider"} will receive your name, email addresses, city and the text of broker replies the agent reads.')
-                          if saved.get('kind') else None,
+            'key_set': bool(key_source), 'key_source': key_source, 'locked': locked, 'configured': self.llm_configured(),
+            'local': bool(said and said['local']),
+            'disclosure': said['text'] if said and saved.get('kind') else None,
         }
 
     def save_llm(self, values: dict[str, Any]) -> dict[str, Any]:
@@ -139,6 +148,24 @@ class Services:
 
     def make_provider(self, config: ConnectionConfig) -> Any:
         return self.provider_factory(config)
+
+    def llm_configured(self) -> bool:
+        try:
+            return self.llm_config() is not None
+        except VaultLocked:
+            return True  # a key is stored; the vault is only locked
+
+    # work that waited for the vault
+    def resume_waiting(self) -> None:
+        """The vault was unlocked: tasks and agent runs that waited for it carry on (on the event loop, from any thread)."""
+        loop = self.bus._loop
+        if loop is None or loop.is_closed():
+            return
+        loop.call_soon_threadsafe(self._resume_waiting_now)
+
+    def _resume_waiting_now(self) -> None:
+        self.tasks.resume_waiting()
+        self.agent.resume_waiting()
 
     # people
     def add_person(self, display_name: str) -> Any:

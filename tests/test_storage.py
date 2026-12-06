@@ -46,6 +46,7 @@ def test_secret_file_is_private(vault):
 
 def test_environment_takes_precedence_and_only_for_first_person(settings):
     store = SecretStore(settings.data_dir / 'secrets.json', env_smtp_password='from-env-999', env_llm_key='env-key-555')
+    store.unlock('a long test passphrase')
     store.set_first_person('p1')
     store.set_smtp_password('p1', 'stored-111')
     store.set_smtp_password('p2', 'stored-222')

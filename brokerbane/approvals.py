@@ -6,7 +6,7 @@ import time
 from typing import Any
 
 from .db import dumps, loads
-from .errors import Problem
+from .errors import Problem, VaultLocked
 
 DECLINED = 'The person declined this action. Do not try it again unless they ask.'
 
@@ -66,6 +66,9 @@ class Approvals:
             try:
                 result = await self.s.actions.run(approval['person_id'], approval['tool'], approval['args'], trigger='approval')
                 outcome = {'ok': True, 'result': result}
+            except VaultLocked:  # nothing ran: the approval stays open until the vault is unlocked
+                self.s.db.execute("UPDATE approvals SET status = 'pending', decided_at = NULL WHERE id = ?", (approval_id,))
+                raise
             except Problem as problem:
                 outcome = {'ok': False, 'error': problem.message}
             except Exception as problem:  # the action failed; the run still hears about it

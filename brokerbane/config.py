@@ -24,6 +24,7 @@ class Settings:
     llm_api_key: str | None = None
     llm_timeout: float = 120.0
     agent_step_limit: int = 24
+    ms_client_id: str | None = None      # BROKERBANE_MS_CLIENT_ID: the Microsoft Entra app used to sign in to Outlook.com mailboxes
     scheduler_interval: float = 30.0
     secure_cookies: bool | None = None   # None: decide per request from the scheme
     env_locked: set[str] = field(default_factory=set)
@@ -47,6 +48,7 @@ class Settings:
             port=int(port or _env('BROKERBANE_PORT') or 8080),
             llm_timeout=float(_env('BROKERBANE_LLM_TIMEOUT') or 120),
             agent_step_limit=int(_env('BROKERBANE_AGENT_STEPS') or 24),
+            ms_client_id=_env('BROKERBANE_MS_CLIENT_ID'),
             env_locked=locked,
             **values,
         )

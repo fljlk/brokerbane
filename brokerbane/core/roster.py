@@ -2,8 +2,14 @@
 
 import json
 import secrets
+from contextvars import ContextVar
 
 from . import addresses, errors, laws, person, records, registry, templates
+
+# brokerbane: the service keeps one list for the whole instance. While it runs an operation it sets this to a function
+# that refreshes that list and returns (found, gone, where); load_brokers then takes it into this person's copy. Unset
+# (the core's own command line), the list is built and kept per person as upstream does.
+shared = ContextVar('brokerbane_shared_list', default=None)
 
 
 def import_registry(state, text=None):
@@ -34,16 +40,19 @@ def take(state, found):
 def load_brokers(state):
     """Get the broker list: live from every registry, with the copy shipped with this tool standing in for any
     registry that cannot be reached."""
-    shipped = json.loads(registry.BUNDLED_LIST.read_text(encoding='utf-8')) if registry.BUNDLED_LIST.exists() else {}
-    data, problems = registry.gather(shipped, conditional=False)
-    found = registry.usable(data['brokers'])
-    if not found:
-        raise errors.Oops('Could not reach any registry and there is no bundled list. Check your connection and try again.')
-    live = [source for source in registry.SOURCES if source['url']]
-    where = 'the live registry and the list shipped with this tool' if len(problems) < len(live) else 'the list shipped with this tool'
+    if shared.get() is not None:
+        found, gone, where = shared.get()()
+    else:
+        shipped = json.loads(registry.BUNDLED_LIST.read_text(encoding='utf-8')) if registry.BUNDLED_LIST.exists() else {}
+        data, problems = registry.gather(shipped, conditional=False)
+        found = registry.usable(data['brokers'])
+        if not found:
+            raise errors.Oops('Could not reach any registry and there is no bundled list. Check your connection and try again.')
+        live = [source for source in registry.SOURCES if source['url']]
+        where = 'the live registry and the list shipped with this tool' if len(problems) < len(live) else 'the list shipped with this tool'
+        gone = {key: broker.get('same_as', '') for key, broker in data['brokers'].items() if broker.get('same_as')}
+        gone.update({key: '' for key in registry.corrections().get('left_out', {}) if key not in gone})
     taken = take(state, found)
-    gone = {key: broker.get('same_as', '') for key, broker in data['brokers'].items() if broker.get('same_as')}
-    gone.update({key: '' for key in registry.corrections().get('left_out', {}) if key not in gone})
     return {**taken, 'dropped': forget(state, gone), 'from': where}
 
 

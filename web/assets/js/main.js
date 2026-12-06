@@ -11,6 +11,7 @@ import * as tasks from './screens/tasks.js';
 import * as agent from './screens/agent.js';
 import * as reports from './screens/reports.js';
 import * as settings from './screens/settings.js';
+import { vaultNotice } from './screens/vault.js';
 
 const SCREENS = [
   ['overview', 'Overview', overview],
@@ -25,9 +26,20 @@ const SCREENS = [
 ];
 
 const app = document.getElementById('app');
-const store = { instance: null, cleanup: null, signedIn: false };
+const store = { instance: null, cleanup: null, signedIn: false, vault: null };
+const vaultBar = h('div', { class: 'vault-bar', id: 'vault-bar' });
+app.before(vaultBar);
 
-whenSignedOut(() => { if (store.signedIn) { store.signedIn = false; disconnectEvents(); signIn(); } });
+// The vault's state shows on every screen: a notice with an unlock form while it is locked.
+async function refreshVault() {
+  if (!store.signedIn) { replace(vaultBar); return null; }
+  try { store.vault = await api.get('/api/vault'); } catch { return store.vault; }
+  replace(vaultBar, vaultNotice(store.vault, async () => { await refreshVault(); route(); }));
+  return store.vault;
+}
+setInterval(() => { if (store.signedIn) refreshVault(); }, 20000);
+
+whenSignedOut(() => { if (store.signedIn) { store.signedIn = false; disconnectEvents(); refreshVault(); signIn(); } });
 
 function parseHash() {
   const raw = location.hash.replace(/^#\/?/, '');
@@ -65,7 +77,7 @@ async function signIn() {
   const password = input({ type: 'password', name: 'password', autocomplete: state.setup_needed ? 'new-password' : 'current-password', required: true, minlength: state.setup_needed ? 12 : null });
   const problem = h('p', { class: 'field__error', role: 'alert' });
   const form = h('form', { class: 'signin__form' },
-    field(state.setup_needed ? 'Choose a password' : 'Password', password, state.setup_needed ? 'At least 12 characters. Anyone with it can act in your name here, so make it long.' : null),
+    field(state.setup_needed ? 'Choose a password' : 'Password', password, state.setup_needed ? 'At least 12 characters. Anyone with it can act in your name here, so make it long. It also seals the stored mailbox password and model key: if you forget it, the only way back is a reset that discards them, and you enter them again.' : null),
     problem,
     button(state.setup_needed ? 'Set the password' : 'Sign in', null, { kind: 'primary', type: 'submit' }));
   form.addEventListener('submit', async (event) => {
@@ -91,6 +103,7 @@ async function start() {
   store.signedIn = true;
   try { await refreshInstance(); } catch (error) { toast(error.message, 'error'); return; }
   connectEvents();
+  refreshVault();
   if (!location.hash || location.hash === '#/' || location.hash === '#') navigate(`p/${store.instance.people[0].id}/overview`);
   else route();
 }
@@ -117,7 +130,7 @@ function shell(current, screen) {
     const open = app.classList.toggle('nav-open');
     menu.setAttribute('aria-expanded', String(open));
   });
-  const signOut = button('Sign out', async () => { await attempt(() => api.post('/api/auth/logout')); store.signedIn = false; disconnectEvents(); signIn(); }, { kind: 'quiet', small: true });
+  const signOut = button('Sign out', async () => { await attempt(() => api.post('/api/auth/logout')); store.signedIn = false; disconnectEvents(); refreshVault(); signIn(); }, { kind: 'quiet', small: true });
   const side = h('aside', { class: 'side' },
     h('div', { class: 'side__top' }, h('a', { href: `#/p/${current}/overview`, class: 'wordmark', 'aria-label': 'brokerbane, overview' }, 'brokerbane'), menu),
     h('div', { class: 'switcher' }, h('span', { class: 'switcher__label' }, 'Acting for'), switcher),
@@ -142,6 +155,7 @@ async function route() {
   const ctx = {
     root: main, person, personId: current, params: parts.slice(3), query, store, navigate, setQuery,
     refreshInstance: async () => { await refreshInstance(); },
+    refreshVault,
     base: `/api/p/${current}`,
   };
   try {

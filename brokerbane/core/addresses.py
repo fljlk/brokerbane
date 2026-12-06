@@ -13,6 +13,15 @@ def email_domain(address):
     return found.rsplit('@', 1)[1] if '@' in found else ''
 
 
+def plus_address(address, tag='brokerbane'):
+    """The address with a sub-address tag before the @ (alex@example.com -> alex+brokerbane@example.com), or '' for a non-address."""
+    found = clean_email(address)
+    if not found:
+        return ''
+    local, domain = found.rsplit('@', 1)
+    return local.split('+', 1)[0] + '+' + tag + '@' + domain
+
+
 def web_address(value):
     """A plain web address, or nothing. Brokers often register theirs as "www.example.com" with no https:// in front."""
     url = str(value or '').strip().rstrip(';,.')

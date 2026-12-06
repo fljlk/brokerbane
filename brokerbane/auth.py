@@ -1,7 +1,9 @@
 """Signing in: one password per instance, sessions in an HTTP-only cookie, throttled guessing.
 
 The password comes from BROKERBANE_PASSWORD when set (it cannot then be changed from the dashboard), otherwise the
-first visitor chooses one. It is kept as a salted scrypt hash in the secrets file, never in the database.
+first visitor chooses one. It is kept as a salted scrypt hash in the secrets file, never in the database. The same password opens the vault
+(vault.py): it derives the key-encrypting key with its own salt, so the stored hash is no help in opening it.
+Signing in unlocks the vault; the last session signing out locks it.
 """
 from __future__ import annotations
 
@@ -50,13 +52,14 @@ class Auth:
         return bool(self.s.settings.password)
 
     def setup_needed(self) -> bool:
-        return not self.from_env and not self.s.vault.get('password_hash')
+        return not self.from_env and not self.s.vault.password_hash()
 
     def setup(self, password: str) -> str:
         if not self.setup_needed():
             raise Problem('A password is already set.', status=409)
         self._check_strength(password)
-        self.s.vault.set('password_hash', hash_password(password))
+        self.s.vault.unlock(password)  # creates the vault under this password
+        self.s.vault.set_password_hash(hash_password(password))
         return self.create_session()
 
     @staticmethod
@@ -67,7 +70,7 @@ class Auth:
     def verify(self, password: str) -> bool:
         if self.from_env:
             return hmac.compare_digest(str(password or '').encode('utf-8'), self.s.settings.password.encode('utf-8'))
-        stored = self.s.vault.get('password_hash')
+        stored = self.s.vault.password_hash()
         return bool(stored) and check_password(str(password or ''), stored)
 
     def throttled(self, address: str, now: float | None = None) -> bool:
@@ -75,7 +78,8 @@ class Auth:
         self.s.db.execute('DELETE FROM login_attempts WHERE at < ?', (int(now - WINDOW),))
         return (self.s.db.scalar('SELECT COUNT(*) FROM login_attempts WHERE address = ? AND at >= ?', (address, int(now - WINDOW))) or 0) >= MAX_FAILURES
 
-    def login(self, password: str, address: str) -> str:
+    def _check(self, password: str, address: str) -> None:
+        """The throttled password check shared by signing in and unlocking."""
         if self.setup_needed():
             raise Problem('Choose a password first.', status=409)
         if self.throttled(address):
@@ -83,7 +87,19 @@ class Auth:
         if not self.verify(password):
             self.s.db.execute('INSERT INTO login_attempts (address, at) VALUES (?, ?)', (address, int(time.time())))
             raise Problem('That password is not right.', status=401)
+
+    def login(self, password: str, address: str) -> str:
+        self._check(password, address)
+        try:
+            self.s.vault.unlock(password)  # also encrypts a v1 secrets file the first time
+        except Problem:
+            pass  # signed in, vault still locked: the password no longer matches it (BROKERBANE_PASSWORD was changed)
         return self.create_session()
+
+    def unlock(self, password: str, address: str) -> None:
+        """Unlock the vault again with the sign-in password (after Lock now or an idle lock)."""
+        self._check(password, address)
+        self.s.vault.unlock(password)
 
     def create_session(self) -> str:
         token = secrets.token_urlsafe(32)
@@ -98,12 +114,15 @@ class Auth:
         row = self.s.db.one('SELECT expires_at FROM sessions WHERE token_hash = ?', (_token_hash(token),))
         if row is None or row['expires_at'] < time.time():
             return False
+        self.s.vault.touch()
         self.s.db.execute('UPDATE sessions SET last_seen = ? WHERE token_hash = ?', (int(time.time()), _token_hash(token)))
         return True
 
     def logout(self, token: str | None) -> None:
         if token:
             self.s.db.execute('DELETE FROM sessions WHERE token_hash = ?', (_token_hash(token),))
+        if not self.s.db.scalar('SELECT 1 FROM sessions WHERE expires_at > ?', (int(time.time()),)):
+            self.s.vault.lock()  # the last session signed out
 
     def change_password(self, current: str, new: str, keep_token: str | None) -> None:
         if self.from_env:
@@ -111,6 +130,10 @@ class Auth:
         if not self.verify(current):
             raise Problem('The current password is not right.', status=401)
         self._check_strength(new)
-        self.s.vault.set('password_hash', hash_password(new))
+        new_hash = hash_password(new)
+        if self.s.vault.initialised():
+            self.s.vault.change_password(current, new, new_hash)  # the data key is re-wrapped, no secret is re-encrypted
+        else:
+            self.s.vault.set_password_hash(new_hash)
         keep = _token_hash(keep_token) if keep_token else ''
         self.s.db.execute('DELETE FROM sessions WHERE token_hash != ?', (keep,))

@@ -101,7 +101,12 @@ class Reports:
         needing them, already sent, or no mailbox password is stored."""
         report = self.get(person_id, period)
         found = self.gateway.people.require(person_id)
-        if not report or report['emailed_at'] or not found.report_email or not self.gateway.vault.smtp_password(person_id):
+        # Whether a credential exists is the engine's question (an app password, Outlook sign-in, Bridge or a token), not the vault's.
+        # The report goes from the person's mailbox to the person's own address, so it does not count against the caps meant for
+        # letters to brokers; but it is automatic mail, so it waits while the provider has told us to slow down or Microsoft wants a fresh sign-in.
+        if not report or report['emailed_at'] or not found.report_email or not self.gateway.can_send(person_id):
+            return False
+        if self.gateway.pacing.alerts(person_id):
             return False
         data = report['data']
         if data['quiet'] and not data['needs_you'] and not data['letters_waiting']:

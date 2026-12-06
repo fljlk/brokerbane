@@ -1,6 +1,7 @@
 import { api, onEvent } from '../api.js';
 import { day, debounce, h, moment, plural, relative, replace } from '../dom.js';
 import { attempt, button, chip, empty, link, loading, failed, pageHead, panel, table } from '../ui.js';
+import { mailboxAlerts, paceBlock } from './pace.js';
 
 const MEANING = {
   not_started: 'No letter has gone to them yet.',
@@ -48,7 +49,9 @@ function view(ctx, data, load) {
   parts.push(h('section', { class: 'ledger', 'aria-label': 'Brokers by status' }, cells));
 
   const status = data.status;
+  const alerts = data.pace.alerts;
   const waiting = [
+    ...mailboxAlerts(alerts),
     data.pending_approvals ? h('li', null, h('a', { href: `#/p/${personId}/agent`, class: 'link link--person' }, plural(data.pending_approvals, 'action waits', 'actions wait') + ' for your approval')) : null,
     status.letters_waiting ? h('li', null, h('a', { href: `#/p/${personId}/outbox`, class: 'link link--person' }, plural(status.letters_waiting, 'letter') + ' written, not sent')) : null,
     status.forms_waiting ? h('li', null, h('a', { href: `#/p/${personId}/outbox`, class: 'link link--person' }, plural(status.forms_waiting, 'form') + ' to fill in')) : null,
@@ -64,6 +67,8 @@ function view(ctx, data, load) {
       h('dt', null, 'Past the deadline'), h('dd', { class: 'measured' }, String(status.overdue)),
       h('dt', null, 'Next re-request'), h('dd', { class: 'measured measured--cool' }, status.next_request_at ? `${day(status.next_request_at)} (${relative(status.next_request_at)})` : 'none yet')))));
 
+  parts.push(panel('Sending pace', paceBlock(data.pace), { actions: link('Open the Outbox', `#/p/${personId}/outbox`) }));
+
   if (data.routine_offer) {
     parts.push(panel('Keep it going without you', h('div', { class: 'stack-s' },
       h('p', null, 'Run the routine every Monday at 09:00: refresh the broker list, write the next 20 letters and the reminders. It sends nothing; you still choose when letters go.'),
@@ -77,7 +82,7 @@ function view(ctx, data, load) {
     h('span', { class: 'trail__time measured measured--cool' }, moment(run.started_at)),
     h('span', { class: 'trail__who' }, run.kind.replace('_', ' ')),
     h('span', { class: 'trail__what' }, run.summary || run.status),
-    run.status !== 'succeeded' ? chip(run.status.replace('_', ' '), run.status === 'failed' ? 'bad' : run.status === 'waiting_approval' ? 'person' : 'cool') : null)))
+    run.status !== 'succeeded' ? chip(run.status.replace('_', ' '), run.status === 'failed' ? 'bad' : ['waiting_approval', 'waiting_unlock'].includes(run.status) ? 'person' : 'cool') : null)))
     : empty('Nothing has run yet.', link('Open tasks', `#/p/${personId}/tasks`, { kind: 'secondary' }));
   parts.push(panel('The machine', h('div', { class: 'stack-s' },
     data.next_task ? h('p', null, 'Next: ', h('strong', null, data.next_task.name), ' ', h('span', { class: 'measured measured--cool' }, `${moment(data.next_task.next_run_at)} (${relative(data.next_task.next_run_at)})`)) : h('p', null, 'No task is scheduled.'),

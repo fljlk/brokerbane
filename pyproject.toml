@@ -25,6 +25,7 @@ dependencies = [
   "uvicorn>=0.30",
   "httpx>=0.27",
   "tzdata>=2024.1",
+  "cryptography>=43",
 ]
 
 [project.optional-dependencies]
@@ -38,6 +39,7 @@ Upstream = "https://github.com/gary23w/f-ck_data_brokers"
 
 [tool.hatch.build.targets.wheel]
 packages = ["brokerbane"]
+artifacts = ["brokerbane/data/places.sqlite"]  # .gitignore ignores data/; the place list still ships
 
 [tool.hatch.build.targets.wheel.force-include]
 "web" = "brokerbane/_web"
@@ -45,6 +47,7 @@ packages = ["brokerbane"]
 "POLICY.md" = "brokerbane/POLICY.md"
 
 [tool.hatch.build.targets.sdist]
+artifacts = ["brokerbane/data/places.sqlite"]
 include = ["brokerbane", "web", "tests", "scripts", "README.md", "LICENSE", "NOTICE", "POLICY.md"]
 
 [tool.pytest.ini_options]

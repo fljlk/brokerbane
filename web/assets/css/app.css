@@ -279,3 +279,51 @@ select.input { padding-right: var(--space-xl); }
 .cell-stack { min-width: 10rem; }
 .approvals { display: grid; gap: var(--space-sm); margin-bottom: var(--space-lg); }
 .thread .approval { border: 0; border-left: 2px solid var(--color-accent); border-radius: 0; background: transparent; padding: var(--space-xs) 0 var(--space-xs) var(--space-md); }
+
+/* model connections: local servers that answered */
+.found { display: grid; gap: var(--space-2xs); margin: 0; padding: 0; list-style: none; }
+.found li { padding: var(--space-2xs) 0; border-bottom: var(--rule-hair) solid var(--color-rule); }
+
+/* the place field: a combobox over this server's own gazetteer */
+.combo { position: relative; }
+.combo__list { position: absolute; inset-inline: 0; top: calc(100% + var(--space-3xs)); z-index: var(--z-dropdown); margin: 0; padding: var(--space-3xs); list-style: none; max-height: 16rem; overflow-y: auto; background: var(--color-paper-2); border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-pill); }
+.combo__list[hidden] { display: none; }
+.combo__option { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-sm); padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-pill); color: var(--color-ink); cursor: pointer; }
+.combo__option:hover { background: var(--color-paper-3); }
+.combo__option[aria-selected="true"] { background: var(--color-accent-soft); box-shadow: inset 2px 0 0 var(--color-accent); }
+.combo__tag { flex: none; font-size: var(--text-xs); color: var(--color-muted); }
+
+/* the vault */
+.vault-bar { position: relative; z-index: 20; }
+.vault-bar:empty { display: none; }
+.vault-notice { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-sm) var(--space-md); padding: var(--space-sm) var(--gutter); background: var(--color-paper-3); border-bottom: var(--rule-hair) solid var(--color-accent-soft); }
+.vault-notice__text { flex: 1 1 24rem; max-width: 62ch; }
+.vault-unlock { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-xs); }
+.vault-unlock .field { min-width: 14rem; }
+.plain-list { margin: 0; padding-left: var(--space-md); }
+
+/* the mailbox section of Settings */
+.mail-block { display: grid; gap: var(--space-sm); padding-top: var(--space-md); border-top: var(--rule-hair) solid var(--color-rule); }
+.mail-block:first-child { padding-top: 0; border-top: 0; }
+.mail-block h3 { margin: 0; font-size: var(--text-title); font-weight: var(--display-weight); }
+.steps { margin: 0; padding-left: var(--space-lg); display: grid; gap: var(--space-xs); }
+.device-code { margin: 0; font-family: var(--font-outlier); font-size: var(--text-2xl); letter-spacing: 0.12em; color: var(--color-accent); overflow-wrap: anywhere; }
+.fingerprint { font-family: var(--font-outlier); font-size: var(--text-xs); color: var(--color-ink-2); overflow-wrap: anywhere; }
+
+/* sending pace: counts against the caps, the batch going out, and the mailbox's own Needs-you items */
+.pace .facts dd { display: grid; gap: var(--space-2xs); }
+.meter { width: 100%; max-width: 24rem; height: 8px; appearance: none; border: 0; border-radius: var(--radius-pill); background: var(--color-paper-3); accent-color: var(--color-accent); overflow: hidden; }
+.meter::-webkit-progress-bar { background: var(--color-paper-3); border-radius: var(--radius-pill); }
+.meter::-webkit-progress-value { background: var(--color-accent); border-radius: var(--radius-pill); }
+.meter::-moz-progress-bar { background: var(--color-accent); border-radius: var(--radius-pill); }
+.pace__job { padding-top: var(--space-sm); border-top: var(--rule-hair) solid var(--color-rule); }
+.alerts { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-sm); }
+.alerts .callout { display: grid; gap: var(--space-xs); }
+.alerts .callout p { margin: 0; }
+
+/* sending limits and inbox tracking in Settings */
+.copy-line { display: grid; gap: var(--space-2xs); }
+.copy-line__text { margin: 0; padding: var(--space-xs) var(--space-sm); background: var(--color-paper-3); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-pill); font-family: var(--font-outlier); font-size: var(--text-sm); color: var(--color-ink-2); overflow-wrap: anywhere; white-space: pre-wrap; }
+.listed { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-sm); }
+.listed li { display: grid; gap: var(--space-xs); padding: var(--space-sm) var(--space-md); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-pill); }
+.listed p { margin: 0; }
