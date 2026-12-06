@@ -7,7 +7,7 @@ import threading
 import time
 from typing import Any
 
-from . import registry_flags
+from . import classifier, registry_flags
 from .actions import Actions
 from .agent import Agent
 from .approvals import Approvals
@@ -63,6 +63,8 @@ class Services:
         self.inbox = InboxTracking(self)   # reading replies from the chosen folders
         self.provider_factory = provider_factory or make_provider
         self.llm_transport = None  # an httpx transport for model lists, discovery and OpenRouter sign-in (tests)
+        self.classifier_transport = None  # a synchronous httpx transport for the reply classifier (tests)
+        self.gateway.classifier = lambda: classifier.make_hook(self)  # the reply classifier, for each core operation
         for found in self.people.list():
             self.tasks.ensure_report_task(found.id)
         self._flags_lock = threading.Lock()

@@ -4,7 +4,7 @@ from __future__ import annotations
 import smtplib
 from typing import Any
 
-from brokerbane.core import roster, storage
+from brokerbane.core import regions, roster, storage
 
 # A made-up registry, in the California CSV's own shape (the same one the core's tests use).
 REGISTRY = (
@@ -32,6 +32,8 @@ def set_up_person(gateway, person_id: str, profile: dict[str, Any] | None = None
         with storage.one_at_a_time():
             state = storage.load()
             roster.import_registry(state, REGISTRY)
+            if state['profile']['place'] not in regions.US:  # the made-up registry is Californian: write to every region
+                regions.choose(state, every=True)
             storage.save(state)
     gateway.run(person_id, load_registry)
 

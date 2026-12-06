@@ -13,7 +13,7 @@ from . import insights, monitoring, tools
 from .api_mail import apply_mail_payload
 from .api_vault import vault_state
 from .auth import COOKIE, SESSION_DAYS
-from .core import laws, records
+from .core import laws, records, regions
 from .errors import Problem
 from .llm import PRESETS, TestResult
 from .reports import previous_period
@@ -134,7 +134,7 @@ def overview(request: Request, person_id: str) -> dict[str, Any]:
         household = {'people': lines, 'total': {k: sum(line['counts'][k] for line in lines) for k in monitoring.BUCKETS}}
     return {
         'person': found.public(), 'profile': state.get('profile'), 'status': status,
-        'buckets': monitoring.counts(state, found.monitoring),
+        'buckets': monitoring.counts(state, found.monitoring), 'outside_region': regions.outside(state) if state.get('profile') else 0,
         'next_task': upcoming[0] if upcoming else None, 'latest_runs': s.tasks.runs(person_id, limit=6),
         'pending_approvals': len(s.approvals.list(person_id=person_id)), 'routine_offer': s.tasks.routine_offer(person_id),
         'more_steps': s.gateway.more_steps(person_id), 'household': household, 'pace': s.sender.status(person_id),
@@ -167,6 +167,13 @@ def list_requests(request: Request, person_id: str, bucket: str = '', overdue: b
 def get_request(request: Request, person_id: str, ref: str) -> dict[str, Any]:
     _person(request, person_id)
     return services(request).gateway.request(person_id, ref)
+
+
+@router.get('/p/{person_id}/requests/{ref}/mails/{mail_id}')
+def get_reply_mail(request: Request, person_id: str, ref: str, mail_id: str) -> dict[str, Any]:
+    """A broker's reply as it arrived, made safe to show: a page for a sandboxed frame, and the links in it."""
+    _person(request, person_id)
+    return services(request).gateway.mail(person_id, ref, mail_id)
 
 
 @router.post('/p/{person_id}/requests/{ref}/reply')
@@ -220,11 +227,12 @@ async def write_letters(request: Request, person_id: str, payload: dict = Payloa
 # brokers
 @router.get('/p/{person_id}/brokers')
 def brokers(request: Request, person_id: str, bucket: str = '', category: str = '', severity: str = '', compliance: str = '',
-            q: str = '', limit: int = 100, offset: int = 0) -> dict[str, Any]:
+            q: str = '', limit: int = 100, offset: int = 0, region: str = '') -> dict[str, Any]:
     _person(request, person_id)
     s = services(request)
     found = insights.broker_overview(s.gateway, s.db, person_id, bucket_filter=bucket, category_filter=category, severity_filter=severity,
-                                     compliance_filter=compliance, q=q, limit=limit, offset=offset)
+                                     compliance_filter=compliance, q=q, limit=limit, offset=offset,
+                                     region_filter=region if region in ('relevant', 'outside') else '')
     found['categories'] = [{'key': k, 'label': v} for k, v in insights.CATEGORY_LABEL.items()]
     found['severity_rule'] = insights.__doc__.split('The severity rule')[1].strip()
     return found
@@ -239,6 +247,23 @@ async def skip(request: Request, person_id: str, payload: dict = Payload) -> dic
         s.bus.publish('state', person_id=person_id, tool='skip')
         return result
     return await s.actions.run(person_id, 'fdb_skip_brokers', {'text': payload.get('text', ''), 'undo': 'yes' if payload.get('undo') else ''}, trigger='person')
+
+
+@router.post('/p/{person_id}/brokers/regions')
+async def region_choice(request: Request, person_id: str, payload: dict = Payload) -> dict[str, Any]:
+    """Include a broker outside the person's region ({key, include: true}), set it back ({key, include: false}), or switch
+    every region on or off ({every: true|false})."""
+    _person(request, person_id)
+    s = services(request)
+    key, include, every = payload.get('key'), payload.get('include'), payload.get('every')
+    if key is None and not isinstance(every, bool):
+        raise Problem('Say which broker to include or set back, or whether to write to every region.')
+    if key is not None and (not isinstance(key, str) or not isinstance(include, bool)):
+        raise Problem('Give the broker and whether to include it.')
+    result = await anyio.to_thread.run_sync(lambda: s.gateway.region_choice(person_id, key, include if key is not None else None,
+                                                                            every if isinstance(every, bool) else None))
+    s.bus.publish('state', person_id=person_id, tool='regions')
+    return result
 
 
 @router.post('/p/{person_id}/brokers/refresh')

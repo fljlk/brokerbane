@@ -113,6 +113,11 @@ def smtp_session(profile, password=None):
         raise errors.Oops('This tool does not know the sending server for ' + (addresses.email_domain(profile['email']) or 'your address') + '. Your provider\'s help pages list it (search its name and "SMTP server"). '
                    'Type it when "send" asks, or set FDB_SMTP_HOST to it. No server or app password? Use the send page instead; it needs nothing.')
     check_sign_in(profile)
+    if context.graph():  # Outlook.com through Microsoft Graph: no SMTP server, the same letter (brokerbane/graph.py)
+        from .. import graph
+        with graph.GraphSender(context.oauth_token() or '') as server:
+            yield server
+        return
     host = smtp_host(profile)
     port = context.smtp_port(catalogue(profile).get('smtp_port') or 587)
     tls, implicit = tls_context(), port == 465 or context.smtp_ssl()  # 465 is encrypted from the first byte (SMTPS); 587 upgrades with STARTTLS

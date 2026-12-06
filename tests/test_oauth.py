@@ -20,10 +20,17 @@ class FakeMicrosoft:
                        'expires_in': 900, 'interval': 5}
         self.tokens: list[tuple[int, dict]] = []
         self.down = False
+        self.account: str | None = 'person@outlook.example'  # what Graph's /me answers
+        self.graph: list[tuple[str, str]] = []
 
     def handler(self, request: httpx.Request) -> httpx.Response:
         if self.down:
             raise httpx.ConnectError('offline')
+        if request.url.host == 'graph.microsoft.com':
+            self.graph.append((request.url.path, request.headers.get('authorization', '')))
+            if self.account is None:
+                return httpx.Response(500, json={'error': {'code': 'InternalServerError', 'message': 'down'}})
+            return httpx.Response(200, json={'mail': self.account, 'userPrincipalName': self.account})
         form = dict(parse_qsl(request.content.decode()))
         path = request.url.path.rsplit('/', 1)[1]
         self.requests.append((path, form))
@@ -77,9 +84,10 @@ def test_starting_shows_the_code_and_asks_for_send_scope_only_unless_reading_is_
     assert status['state'] == 'pending' and status['user_code'] == 'ABCD1234' and status['verification_uri'] == 'https://microsoft.com/devicelogin'
     path, form = fake.requests[0]
     assert path == 'devicecode' and form['client_id'] == 'client-id-for-test'
-    assert form['scope'] == 'https://outlook.office.com/SMTP.Send offline_access'
+    assert form['scope'] == 'https://graph.microsoft.com/Mail.Send https://graph.microsoft.com/User.Read offline_access'
     auth.start(PERSON, inbox=True)
-    assert fake.requests[1][1]['scope'] == 'https://outlook.office.com/SMTP.Send https://outlook.office.com/IMAP.AccessAsUser.All offline_access'
+    assert fake.requests[1][1]['scope'] == ('https://graph.microsoft.com/Mail.Send https://graph.microsoft.com/User.Read '
+                                            'https://graph.microsoft.com/Mail.Read offline_access')
     assert 'device-secret-1' not in str(auth.status(PERSON)), 'the device code never reaches the browser'
 
 
@@ -132,7 +140,7 @@ def test_the_access_token_is_renewed_five_minutes_early_and_a_new_refresh_token_
     fake.tokens += [granted('access-2', 'refresh-2')]
     assert auth.access_token(PERSON) == 'access-2'
     path, form = fake.requests[-1]
-    assert form['grant_type'] == 'refresh_token' and form['refresh_token'] == 'refresh-1' and 'SMTP.Send' in form['scope']
+    assert form['grant_type'] == 'refresh_token' and form['refresh_token'] == 'refresh-1' and 'graph.microsoft.com/Mail.Send' in form['scope']
     assert vault.get('mail_oauth_refresh:' + PERSON) == 'refresh-2'
 
 
@@ -179,3 +187,35 @@ def test_disconnecting_forgets_the_refresh_token(auth, fake, vault, db):
     auth.disconnect(PERSON)
     assert vault.get('mail_oauth_refresh:' + PERSON) is None and db.get_setting('mailauth:' + PERSON) is None
     assert auth.status(PERSON)['state'] == 'none' and auth.access_token_or_none(PERSON) is None
+
+
+def test_the_account_that_approved_is_kept_and_shown(auth, fake, db):
+    auth.start(PERSON)
+    fake.tokens += [granted()]
+    auth.poll(PERSON)
+    assert fake.graph == [('/v1.0/me', 'Bearer access-1')]
+    assert db.get_setting('mailauth:' + PERSON)['account'] == 'person@outlook.example'
+    assert auth.status(PERSON)['account'] == 'person@outlook.example'
+
+
+def test_graph_not_answering_does_not_undo_the_sign_in(auth, fake):
+    fake.account = None
+    auth.start(PERSON)
+    fake.tokens += [granted()]
+    assert auth.poll(PERSON) == 'connected'
+    assert auth.status(PERSON)['state'] == 'connected' and auth.status(PERSON)['account'] is None
+
+
+def test_a_connection_from_before_graph_asks_to_sign_in_again_once(auth, fake, db, vault):
+    vault.set('mail_oauth_refresh:' + PERSON, 'refresh-old')
+    db.set_setting('mailauth:' + PERSON, {'status': 'connected', 'scope': 'https://outlook.office.com/SMTP.Send offline_access', 'inbox': False, 'at': 1})
+    assert not auth.connected(PERSON) and auth.needs_sign_in(PERSON)
+    assert auth.status(PERSON)['state'] == 'sign_in_again' and 'Microsoft Graph' in auth.status(PERSON)['message']
+    with pytest.raises(Problem) as caught:
+        auth.access_token(PERSON)
+    assert 'Microsoft Graph' in caught.value.message and fake.requests == [], 'the old refresh token is not even tried'
+    assert db.get_setting('mailauth:' + PERSON)['status'] == 'sign_in_again'
+    auth.start(PERSON)  # connecting again clears it
+    fake.tokens += [granted()]
+    auth.poll(PERSON)
+    assert auth.connected(PERSON) and auth.status(PERSON)['state'] == 'connected'

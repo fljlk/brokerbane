@@ -8,7 +8,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from . import VERSION, addresses, clock, errors, laws, storage
+from . import VERSION, addresses, clock, errors, laws, regions, storage
 
 
 REGISTRY_URL = 'https://cppa.ca.gov/data_broker_registry/registry.csv'
@@ -214,6 +214,13 @@ def usable(brokers):
         email, page = addresses.clean_email(fix.get('email')), addresses.web_address(fix.get('rights_url'))
         if key in out and not out[key].get('email') and (email or page) and email not in dead:
             out[key].update(**({'email': email} if email else {}), **({'rights_url': page} if page else {}))
+    # Where each company holds people: a reviewed correction in "regions" decides alone; otherwise every copy of the company counts.
+    reviewed, rank = fixes.get('regions', {}), ['reviewed', 'evidence', 'domain', 'registry', 'listed', 'unknown']
+    for key, broker in out.items():
+        found = [regions.derive(k, b, reviewed) for k, b in [(key, brokers[key])] + [(k, b) for k, b in brokers.items() if b.get('same_as') == key]]
+        if found[0][1] == 'reviewed':
+            found = found[:1]
+        broker.update(regions=regions.union(*[places for places, _ in found]), regions_from=min((why for _, why in found), key=rank.index))
     return out
 
 

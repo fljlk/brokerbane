@@ -348,7 +348,7 @@ def test_signing_in_again_pauses_automatic_sending_and_raises_a_needs_you_item(s
     verdict = s.pacing.check(pid, box)
     assert verdict['ok'] is False and verdict['reason'] == 'sign_in'
     alert = s.pacing.alerts(pid, box)[0]
-    assert alert['kind'] == 'sign_in_again' and alert['link']['url'] == f'#/p/{pid}/settings'
+    assert alert['kind'] == 'sign_in_again' and alert['link']['url'] == f'#/p/{pid}/settings/mailbox'
     assert s.sender.status(pid)['sign_in_again'] is True
     run(s.sender.start(pid, 2))
     assert 'messages' not in seen and s.sender.job_view(pid)['state'] == 'running', 'the batch waits; it is not lost'

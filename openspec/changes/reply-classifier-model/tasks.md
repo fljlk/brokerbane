@@ -1,0 +1,32 @@
+## 1. reply-handling: the core hook
+
+- [x] 1.1 Add `classifier` (default `None`) to `Context` in `brokerbane/core/context.py` with a `classifier()` accessor that returns `None` outside a context; verify with a unit test that the core's command line path gets `None`
+- [x] 1.2 Add `replies.read_kind(state, text, mode)` returning kind, who decided (`taught`, `model`, `rules`), the rules' kind and any classifier problem: taught phrase first, then the rules, with the hook asked only on `unclear` in `fill_gaps` mode and always in `model_first` mode (a verdict counts if it is a known kind, not unclear, with confidence at or above the threshold or none); verify with tests in `tests/test_core_replies.py` using a fake hook for each branch and both modes, including that `fill_gaps` never calls the hook when the rules read the reply, an unknown label and a low confidence
+- [x] 1.3 Make `read_reply` use `read_kind`, log `Reply: <kind> (<by>[; rules said …][; classifier …]).` and add `read_by`, `rules_kind`, `classifier_problem` to its result; verify the existing reply tests still pass unchanged and new tests cover the disagreement and unreachable history lines
+- [x] 1.4 Verify that `classify` still behaves as before and that a reply quoting our letter reaches the hook without our sentences (test with a recording fake hook)
+
+## 2. reply-classifier: link, kinds and fallback
+
+- [x] 2.1 Create `brokerbane/classifier.py` with the settings model (`enabled`, `kind`, `base_url`, `model`, `label_map`, `mode` `fill_gaps`, `threshold` 0.5, `timeout` 20, `agreed_host`), load and save in the database, and validation of kind, mode and threshold range; verify with unit tests
+- [x] 2.2 Add `classifier_api_key` to `brokerbane/vault.py` (get, set, remove, source, redaction) and the `BROKERBANE_CLASSIFIER_*` variables to `brokerbane/config.py`, locking fields set in the environment; verify with tests in `tests/test_vault.py` and a config test
+- [x] 2.3 Implement the `systemone` kind: post the reply as `state` with one `kind` choice question (criteria are the kinds other than unclear, with neutral definitions), send `model` when set and the key as a bearer token, read `answers.kind.choice` and take `x_jev_confidence` when present else `confidence`; add presets for Jev, a local Laya server and a local Kev server; verify with `httpx.MockTransport` tests replaying a Laya-shaped answer (all three confidences), a strict Jev-shaped answer, a missing `answers` key, a 401 and a timeout
+- [x] 2.4 Implement the `openai` and `anthropic` kinds with the fixed kind list prompt and lenient JSON parsing, reusing the providers' URL, headers and body builders with a synchronous httpx client; verify with `httpx.MockTransport` tests for a clean answer, malformed JSON, an error status and a timeout
+- [x] 2.5 Implement the `endpoint` kind (`{"text","labels"}` in; object, list or string out; label map) and the `agent` kind (resolve the agent's connection at call time); verify with mock-transport tests including an unmapped label
+- [x] 2.6 Implement redaction of the profile's name (whole and its parts), emails and city with placeholders, then `vault.redact`; verify with a test that the posted body has no profile value and no stored secret
+- [x] 2.7 Implement the opt-in: local or private addresses are effective at once, public hosts only when `agreed_host` matches; changing the host clears it; kind `agent` checks the agent's address; verify with tests for each case
+- [x] 2.8 Build the hook in `Engine.context_for` only when the link is effective and its key is readable, with the one-failure cut-off per core operation; verify with an engine test that a refused connection reads three replies by the rules and reports the problem once, and that a locked vault makes no request
+- [x] 2.9 Ship `brokerbane/data/classifier_samples.json` (about twenty invented replies starting from the trial's 17, no personal data, every kind but unclear, some the rules cannot read, one instructing the model) and the test routine reporting per-sample kind and confidence, the model's, the rules' and the chosen mode's scores, the slowest time and plain-word failures; verify with a mock-transport test and a test that pins the rules' score on the samples, so a rule change that alters it is noticed
+- [x] 2.10 Add the API routes (get settings, save, test, disclosure) next to the LLM routes, key write-only; verify with API tests that the key is never returned and that saving a public address without the opt-in leaves the link off
+- [x] 2.11 Document the link kinds, the two modes and why "fill gaps" is the default, running Laya locally (`pip install "laya[serve]"`, then `laya-serve` with `LAYA_HOST=127.0.0.1` and `LAYA_DEVICE=cuda` or CPU) and Kev, the endpoint JSON contract, the opt-in and the environment variables in `README.md`; verify the documented variable names match `config.py`
+
+## 3. dashboard-ui: Settings → Model
+
+- [x] 3.1 Add the reply classifier block below the agent's connection in `web/assets/js/screens/settings.js`: on/off, kind (Jev-compatible first, with its presets), address, model (with the existing model list for chat kinds), key stored/replace/remove, label map for the endpoint kind, when the model is asked ("fill gaps" or "model first"), threshold with a note that the test's scores are the better guide, timeout; verify in the browser preview that locked environment values show as locked
+- [x] 3.2 Show the disclosure worded from the address and, for a public host, the opt-in checkbox naming that host; verify in the preview that changing the host unticks it and the link shows as off
+- [x] 3.3 Add the test button and its result (per-sample kinds, matches, slowest time, failure in plain words), with loading, empty, error and full states; verify in the preview with a mock endpoint, by keyboard, at 375px wide and with reduced motion
+- [x] 3.4 Show who read a reply (taught, model, rules) and a disagreement where replies are listed after an inbox check; verify in the preview with a recorded disagreement
+
+## 4. Integration
+
+- [x] 4.1 Run the full test suite and an end-to-end inbox check against a local fake classifier endpoint, once with it up and once with it down; verify both checks succeed and the request histories name who decided
+- [x] 4.2 Run the Settings test against a real local `laya-serve` (English checkpoint) and confirm its scores are in line with the design's trial table; record the numbers in the change's design if they differ

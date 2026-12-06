@@ -62,7 +62,7 @@
       "plus_addressing": true,
       "caps": {"day": 10, "week": 50},
       "published_daily_limit": null,
-      "throttle_signals": ["OutboundSpamException", "\\b5\\.7\\.520\\b"],
+      "throttle_signals": ["OutboundSpamException", "\\b5\\.7\\.520\\b", "ErrorExceededMessageLimit", "ErrorMessageSubmissionBlocked", "TooManyRequests", "ApplicationThrottled", "(?m)^status:\\s*5\\.4\\.0\\s*$"],
       "unblock": {"label": "Microsoft's sender support", "url": "https://sender.office.com"},
       "methods": {
         "oauth_microsoft": {

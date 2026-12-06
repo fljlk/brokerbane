@@ -8,8 +8,8 @@ from __future__ import annotations
 
 import contextlib
 import os
-from contextvars import ContextVar
 from collections.abc import Callable
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -32,6 +32,7 @@ class Mail:
     folders: tuple[str, ...] | None = None  # the mail folders replies are read from (None: INBOX, as the command line does)
     reply_plus: bool = False          # letters carry a Reply-To of the sender's address with +brokerbane added (where the provider allows it)
     read_as: str | None = None        # read replies from this other mailbox (a forwarding mailbox) instead of the sender's own
+    graph: bool = False               # send and read through Microsoft Graph with oauth_token instead of SMTP and IMAP (Outlook.com)
 
 
 @dataclass(frozen=True)
@@ -40,6 +41,9 @@ class Context:
     mail: Mail = field(default_factory=Mail)
     again_days: int | None = None  # None: the core's default
     service: bool = True           # messages point to brokerbane's Settings rather than to environment variables
+    # The reply classifier the service linked (brokerbane/classifier.py), or None: called with (reply text, profile), it
+    # returns {'kind', 'confidence', 'problem'}; its `mode` says whether it reads only what the rules call unclear.
+    classifier: Callable[[str, dict], dict] | None = None
 
 
 _current: ContextVar[Context | None] = ContextVar('brokerbane_core_context', default=None)
@@ -160,9 +164,21 @@ def reply_plus() -> bool:
     return bool(context is not None and context.mail.reply_plus)
 
 
+def graph() -> bool:
+    """Whether this mailbox sends and reads through Microsoft Graph (brokerbane/graph.py) instead of SMTP and IMAP."""
+    context = current()
+    return bool(context.mail.graph) if context is not None else False
+
+
 def read_as() -> str | None:
     context = current()
     return context.mail.read_as if context is not None else None
+
+
+def classifier() -> Callable[[str, dict], dict] | None:
+    """The reply classifier, when the service linked one; never outside a context (the core's own command line)."""
+    context = current()
+    return context.classifier if context is not None else None
 
 
 def again_days(default: int) -> int:

@@ -30,7 +30,7 @@ export async function render(ctx) {
               h('ul', { class: 'plain-list' }, data.letters.slice(0, 12).map((l) => h('li', null, l.broker + ' ', measured(l.to)))), data.letters.length > 12 ? h('p', null, `and ${data.letters.length - 12} more.`) : null) });
           if (yes) { await attempt(() => api.post(`${base}/outbox/send`, { limit: data.letters.length }), (r) => (r.queued ? `${plural(r.sent.length, 'letter')} sent now; ${r.queued} more will follow, one at a time.` : `${plural(r.sent.length, 'letter')} sent. The clock is running.`)); load(); }
         }, { kind: 'primary' })
-        : link('Add your mailbox app password to send from here', `#/p/${personId}/settings`, { kind: 'secondary' });
+        : link('Add your mailbox app password to send from here', `#/p/${personId}/settings/mailbox`, { kind: 'secondary' });
       parts.push(h('div', { class: 'row row--between' }, h('p', { class: 'count' }, plural(data.letters.length, 'letter') + ' waiting'),
         h('div', { class: 'row' }, data.letters.length > 1 ? button('I sent them all myself', async () => {
           const yes = await confirmDialog({ title: 'Mark every letter as sent?', body: h('p', null, 'Only if every one really went out from your mail app. The legal clock starts now for each.'), confirm: 'Mark all sent' });

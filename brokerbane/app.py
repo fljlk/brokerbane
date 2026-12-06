@@ -11,6 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from . import __version__
 from .api import router
 from .api_brokers import router as brokers_router
+from .api_classifier import router as classifier_router
 from .api_inbox import router as inbox_router
 from .api_llm import OPEN_CALLBACK
 from .api_llm import router as llm_router
@@ -89,6 +90,7 @@ def create_app(settings: Settings | None = None, *, services: Services | None = 
     app.include_router(pacing_router)
     app.include_router(inbox_router)
     app.include_router(llm_router)
+    app.include_router(classifier_router)
 
     if WEB_DIR.exists():
         app.mount('/assets', StaticFiles(directory=WEB_DIR / 'assets'), name='assets') if (WEB_DIR / 'assets').exists() else None

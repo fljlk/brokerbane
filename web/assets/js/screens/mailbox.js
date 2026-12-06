@@ -5,6 +5,7 @@ import { h, replace } from '../dom.js';
 import { attempt, button, checkbox, chip, confirmDialog, empty, field, input, link, panel, region, select } from '../ui.js';
 
 const ENTRA_APPS = 'https://portal.azure.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade';
+const GUIDE = 'https://github.com/fljlk/brokerbane/blob/main/docs/microsoft-sign-in.md';
 const ADVICE = 'Advice: a mailbox you use only for brokerbane keeps your own mail out of reach.';
 
 export function mailPanel(ctx, mail) {
@@ -173,15 +174,20 @@ function microsoftBlock(ctx, info, reload, section) {
       h('p', null, 'Signing in to Outlook.com needs a free app registered at Microsoft, once, by whoever runs this server. Everything else in brokerbane keeps working; until then send letters by hand from the Outbox.'),
       h('ol', { class: 'steps' },
         h('li', null, 'In Microsoft Entra, register a new app: accounts type "Personal Microsoft accounts only".'),
-        h('li', null, 'Under Authentication, add the "Mobile and desktop applications" platform and allow public client flows.'),
-        h('li', null, 'Under API permissions, add the delegated permissions SMTP.Send, IMAP.AccessAsUser.All and offline_access for Microsoft\'s Office 365 Exchange Online API.'),
+        h('li', null, 'Under Authentication, allow public client flows. Create no secret.'),
+        h('li', null, 'Under API permissions, add the Microsoft Graph delegated permissions Mail.Send, Mail.Read, User.Read and offline_access.'),
         h('li', null, 'Set BROKERBANE_MS_CLIENT_ID to the Application (client) ID and restart brokerbane. No secret is needed.')),
+      h('p', null, 'A personal Microsoft account first needs an Azure directory of its own; ', link('the step-by-step guide', GUIDE, { external: true }), ' covers it.'),
       link('Open app registrations', ENTRA_APPS, { external: true }));
   }
   if (ms.state === 'pending') { paint(ms); timer = setTimeout(poll, 3000); }
   return h('section', { class: 'mail-block' }, h('h3', null, 'Microsoft account'),
     h('p', null, 'Status: ', ms.state === 'connected' ? chip('connected', 'ok') : ms.state === 'sign_in_again' ? chip('sign in again', 'person') : chip('not connected', 'neutral')),
     ms.state === 'sign_in_again' ? h('p', { class: 'callout callout--person', role: 'alert' }, ms.message + ' Automatic sending for this mailbox is paused until you do.') : null,
+    ms.state === 'connected' && ms.account ? h('p', null, 'Signed in as ', h('strong', null, ms.account), '.') : null,
+    // Graph sends from the account that approved, whatever the letter says: a different address is worth knowing now
+    ms.state === 'connected' && ms.account && info.email && ms.account.toLowerCase() !== info.email.toLowerCase()
+      ? h('p', { class: 'callout callout--person', role: 'alert' }, `That is not ${info.email}, the address on the letters. Microsoft sends from the account that signed in, so letters may be refused or go out from ${ms.account}. Disconnect and sign in with ${info.email}, or change the address in Profile.`) : null,
     ['pending', 'connected'].includes(ms.state) ? null : reading.el,
     status,
     ms.state === 'pending' ? null : h('div', { class: 'row' }, ms.state === 'connected' ? null : connect,
@@ -202,7 +208,8 @@ function limitsBlock(info, method) {
 
 function testBlock(ctx, info, state, reload) {
   const result = h('div', { 'aria-live': 'polite', class: 'stack-s' });
-  const reading = checkbox('Also check the reading server', false);
+  // ticked when Microsoft granted reading: then a test of sending alone proves too little
+  const reading = checkbox('Also check the reading server', Boolean(info.microsoft && info.microsoft.inbox));
   const show = (r) => {
     if (!r) { replace(result); return; }
     const parts = [h('p', { class: r.ok ? 'ok-text' : 'bad-text' }, r.message)];

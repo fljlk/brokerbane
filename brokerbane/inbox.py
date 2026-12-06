@@ -223,7 +223,12 @@ class InboxTracking:
         changed nothing and are listed for the person (a reply forwarded by hand, mail that does not name the request...)."""
         moment = at if at is not None else self.s.pacing.now()
         replies = result.get('replies') or []
-        last = {'at': moment, 'read': int(result.get('new_replies') or 0), 'missing': list(result.get('missing_folders') or []), 'folders': self.settings(person_id)['folders']}
+        last = {'at': moment, 'read': int(result.get('new_replies') or 0), 'missing': list(result.get('missing_folders') or []), 'folders': self.settings(person_id)['folders'],
+                # the reply classifier's part: how many it read, where it and the rules disagreed, and what kept it from helping
+                'by_model': sum(1 for item in replies if item.get('read_by') == 'model'),
+                'disagreed': [{key: item.get(key) for key in ('ref', 'broker', 'kind', 'rules_kind')} for item in replies
+                              if item.get('read_by') == 'model' and item.get('rules_kind') not in (None, 'unclear', item.get('kind'))],
+                'classifier_problems': sorted({p for item in replies if (p := item.get('classifier_problem')) and not p.startswith('classifier unsure')})}
         self.s.db.set_setting('inboxlast:' + person_id, last)
         listed = self.listed(person_id)
         for item in replies:

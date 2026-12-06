@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from .core import tracker
+from .core import regions, tracker
 
 DAY = 86400
 OFF_DAYS = 10 ** 6  # the cycle switched off: never asked again
@@ -20,7 +20,9 @@ _STATE_BUCKET = {
     'draft': NOT_STARTED,
     'sent': IN_PROGRESS, 'acknowledged': IN_PROGRESS, 'answered': IN_PROGRESS,
     'form': NEEDS_YOU, 'id_wall': NEEDS_YOU, 'refused': NEEDS_YOU, 'bounced': NEEDS_YOU,
-    'done': MONITORING, 'no_record': MONITORING,
+    'done': MONITORING,
+    'no_record': COMPLETED,  # they hold nothing on the person: closed, and not asked again
+    'not_applicable': COMPLETED,  # the broker holds only people elsewhere: closed for good, never asked again
 }
 
 
@@ -42,9 +44,9 @@ def state_words(state: str | None) -> str:
 
 
 def next_request_at(state: str | None, answered_at: int | None, sent_at: int | None, monitoring: bool, interval: int) -> int | None:
-    """When a broker that said deleted (or holds nothing) will be asked again. The core re-asks once the letter is older
+    """When a broker that said deleted will be asked again (one that holds nothing is not). The core re-asks once the letter is older
     than the interval, so the date counts from the letter; the answer date is used only when the letter's is unknown."""
-    if not monitoring or state not in ('done', 'no_record'):
+    if not monitoring or state != 'done':
         return None
     start = sent_at or answered_at
     return int(start + interval * DAY) if start else None
@@ -66,14 +68,15 @@ def latest_requests(state: dict[str, Any]) -> dict[str, dict[str, Any]]:
 
 
 def counts(state: dict[str, Any], monitoring: bool, include_unasked: bool = True) -> dict[str, int]:
-    """How many brokers are in each bucket. Skipped brokers and platforms nobody named are not counted as Not started."""
+    """How many brokers are in each bucket. Skipped brokers, platforms nobody named and brokers that cannot hold the person
+    (outside where they live) are not counted as Not started."""
     result = dict.fromkeys(BUCKETS, 0)
     latest = latest_requests(state)
     skipped = set(state.get('skip') or [])
     for key, broker in (state.get('brokers') or {}).items():
         request = latest.get(key)
         if request is None:
-            if not include_unasked or key in skipped or key.startswith('app-') or broker.get('same_as'):
+            if not include_unasked or key in skipped or key.startswith('app-') or broker.get('same_as') or not regions.relevant(state, key, broker):
                 continue
             result[NOT_STARTED] += 1
         else:

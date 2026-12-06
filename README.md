@@ -111,16 +111,12 @@ about ten weeks on Outlook and about three on Gmail.
 **Microsoft sign-in** uses Microsoft's device code: Settings shows a code, you approve it on any device at
 microsoft.com/devicelogin, and brokerbane gets a token that can send mail (and read it, if you turn inbox tracking on)
 but cannot sign in to your account. Some newer Outlook.com mailboxes have authenticated SMTP switched off by Microsoft;
-the connection test says so, and sending by hand still works. To use your own app registration (or, for the maintainer,
-the one shipped in the image):
+the connection test says so, and sending by hand still works.
 
-1. In the Microsoft Entra admin center, open App registrations and choose New registration. Supported accounts:
-   "Personal Microsoft accounts only". No redirect address.
-2. Under Authentication, add the "Mobile and desktop applications" platform and turn on "Allow public client flows".
-   Create no secret.
-3. Under API permissions, add the delegated permissions `SMTP.Send`, `IMAP.AccessAsUser.All` and `offline_access`
-   (Office 365 Exchange Online). If `SMTP.Send` is not listed, add `https://outlook.office.com/SMTP.Send`.
-4. Set `BROKERBANE_MS_CLIENT_ID` to the application (client) ID.
+The sign-in needs a Microsoft app registration, whose client ID goes in `BROKERBANE_MS_CLIENT_ID`. A personal
+Microsoft account cannot register one until it has an Azure directory of its own (a free Azure account creates it).
+[docs/microsoft-sign-in.md](docs/microsoft-sign-in.md) walks through every step, from the directory to the first
+connection, with the error messages you may meet on the way.
 
 ## Tracking replies
 
@@ -189,6 +185,43 @@ No model? Everything except the chat works without one: the dashboard, the tasks
 To try the agent without any model, `python scripts/fake_llm.py` starts a scripted stand-in on
 `http://127.0.0.1:11500/v1` that answers a few plain requests with the matching tool.
 
+## A classifier for broker replies
+
+Replies are read by rules and by the phrases you teach. You can also link a classification model, on your own network
+or rented, to read the replies the rules cannot. It is off until you switch it on in **Settings, Model, Reply
+classifier**, and the rules always remain: if the model is off, unreachable, slow or unsure, the rules' answer stands.
+The model only ever names the kind of reply (done, refused, wants ID and so on); addresses, links and answers stay
+with brokerbane's own checks.
+
+| Kind | Works with | Address |
+|---|---|---|
+| Jev-compatible (`POST /v1/systemone`) | Laya and Kev on your computer, Jev (TypeSafe) hosted | `http://localhost:8000` (Laya), `http://localhost:8009` (Kev) |
+| Classification endpoint | any HTTP service taking `{"text", "labels"}` and returning `{"label", "score"}` (or a list of them) | the full URL |
+| OpenAI-compatible or Anthropic | a chat model, asked for one label | as for the agent |
+| The agent's model | the connection above, reused | |
+
+**When the model is asked.** "Fill gaps" (the default) gives the model only the replies the rules call unclear.
+"Model first" lets it read every reply, with the rules deciding when it is unsure. In a trial on invented replies, an
+untrained Laya read fewer replies right than the rules alone, but filled their gaps well, hence the default. The
+**test** button reads about twenty shipped, invented replies and shows how many the model, the rules and your chosen
+mode get right: use those scores to pick the mode and the threshold (0.5 by default). For Jev-compatible servers the
+threshold is compared with Jev's own confidence (`x_jev_confidence` when the server gives it).
+
+**Running Laya on your computer** (about 0.8 GB of weights; a GPU helps but is not needed):
+
+```
+pip install "laya[serve]"
+LAYA_HOST=127.0.0.1 LAYA_DEVICE=cuda LAYA_MODELS=english LAYA_DEFAULT_MODEL=english laya-serve
+```
+
+Leave out `LAYA_DEVICE=cuda` to run on the CPU. For CUDA, install a CUDA build of PyTorch first. Kev runs with its own
+server (`python -m kev.serve --run <model> --port 8009`); see its README for the sizes and the memory each needs.
+
+**What leaves your machine.** For a model on your own network, nothing. For a public address, the classifier stays
+off until you tick the box naming that host, and the box clears if the host changes. It then receives the text of each
+reply it reads, with your name, email addresses and city replaced as they are written in your profile, and never a
+password or key.
+
 ## Approvals and autonomy
 
 | Action | Ask me first (default) | Autonomous |
@@ -215,6 +248,12 @@ Environment variables take precedence over Settings. A value set here shows as "
 | `BROKERBANE_LLM_BASE_URL`, `BROKERBANE_LLM_MODEL`, `BROKERBANE_LLM_API_KEY` | | the model connection |
 | `BROKERBANE_LLM_TIMEOUT` | `120` | seconds to wait for the model |
 | `BROKERBANE_AGENT_STEPS` | `24` | the most steps one agent run may take |
+| `BROKERBANE_CLASSIFIER_ENABLED` | off | `1` switches the reply classifier on |
+| `BROKERBANE_CLASSIFIER_KIND` | `systemone` | `systemone`, `endpoint`, `openai`, `anthropic` or `agent` |
+| `BROKERBANE_CLASSIFIER_BASE_URL`, `BROKERBANE_CLASSIFIER_MODEL`, `BROKERBANE_CLASSIFIER_API_KEY` | | the classifier's address, model and key |
+| `BROKERBANE_CLASSIFIER_MODE` | `fill_gaps` | `fill_gaps` or `model_first` |
+| `BROKERBANE_CLASSIFIER_THRESHOLD`, `BROKERBANE_CLASSIFIER_TIMEOUT` | `0.5`, `20` | the confidence below which the rules decide; seconds to wait |
+| `BROKERBANE_CLASSIFIER_REMOTE_OK` | | `1` agrees to send reply text to a public classifier address |
 | `FDB_SMTP_PASS` | | mailbox app password for the first person |
 | `FDB_SMTP_HOST`, `FDB_SMTP_PORT`, `FDB_SMTP_USER`, `FDB_SMTP_SSL`, `FDB_IMAP_HOST` | known for the providers above | mail servers for other providers (first person) |
 | `BROKERBANE_TRUSTED_PROXIES` | `127.0.0.1` | proxies whose forwarded headers are trusted |
@@ -245,6 +284,27 @@ skips, requests and hand-added brokers stay their own. The Brokers screen shows 
 - **Reviewed additions and platforms**: shipped with brokerbane (`brokerbane/core/data/`); add one with a pull request.
 - **Your own lists**: import a CSV or JSON file (name, email, website, rights page) under a name you choose. Rows without
   a name, or without both an email and a rights page, are skipped and counted.
+
+### Only the brokers that can hold you
+
+Every broker carries the regions whose people it holds, and by default a person is written to, chased and asked again
+only by brokers that can hold them, judged from where they live:
+
+- A company from a US state registry holds **US residents**, plus the place of its own country domain (a website or
+  privacy address at `.de` adds the EU, `.co.uk` the UK; `.io`, `.ai`, `.co` and the like add nothing).
+- A reviewed addition holds the places in its `only`; platforms, imported lists and brokers you add hold everyone.
+- A reviewed correction in `more_brokers.json` (`regions`, with evidence read on the company's own pages, such as a
+  privacy notice naming a GDPR Article 27 representative) overrides all of that.
+
+For a person in France this means the reviewed EU brokers, and registry companies with an EU domain. US-only registry
+companies are listed under "Outside where you live" on the Brokers screen: they get no letter and no reminder, and
+first letters to them that were never sent are set aside. Their replies are still read. Include any broker there, or
+switch on "Write to brokers in every region". From the command line: `brokerbane cli regions`, `regions include NAME`,
+`regions back NAME`, `regions every`, `regions mine`.
+
+A broker that answers "we only hold data on US residents" or "the CCPA applies to California residents only" closes the
+request as **not applicable** (counted as Completed, never asked again) and is set aside for that person. For someone
+living in the US, the same answer is read as a refusal and answered.
 
 ## Severity, categories and compliance
 

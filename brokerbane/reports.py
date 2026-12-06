@@ -21,7 +21,8 @@ from .monitoring import BUCKET_LABEL, BUCKETS, counts
 DAY = 86400
 SILENCE_DAYS = 14
 REPLY_WORDS = {'done': 'they say deleted', 'no_record': 'they hold nothing', 'acknowledged': 'said "received"', 'answered': 'answered with an excuse',
-               'refused': 'refused', 'form': 'want their form filled in', 'bounced': 'address is dead', 'id_wall': 'form demands ID'}
+               'refused': 'refused', 'form': 'want their form filled in', 'bounced': 'address is dead', 'id_wall': 'form demands ID',
+               'not_applicable': 'only hold people elsewhere'}
 
 
 def previous_period(now: float | None = None, tz: str = 'UTC') -> str:
@@ -85,7 +86,7 @@ class Reports:
         data = {
             'period': period, 'person': found.display_name, 'sent': sent,
             'replies': [{'state': key, 'words': REPLY_WORDS[key], 'count': value} for key, value in sorted(replies.items())],
-            'to_monitoring': replies.get('done', 0) + replies.get('no_record', 0),
+            'to_monitoring': replies.get('done', 0),
             'needs_you': buckets['needs_you'], 'complaints_ready': complaints_ready(state, moment),
             'buckets': [{'bucket': key, 'label': BUCKET_LABEL[key], 'count': buckets[key]} for key in BUCKETS],
             'letters_waiting': self.gateway.status(person_id)['letters_waiting'],

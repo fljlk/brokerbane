@@ -1,4 +1,5 @@
-"""Microsoft sign-in for Outlook.com, Hotmail and Live: the OAuth2 device code flow, then XOAUTH2 for SMTP and IMAP.
+"""Microsoft sign-in for Outlook.com, Hotmail and Live: the OAuth2 device code flow, then Microsoft Graph for sending and
+reading (brokerbane/graph.py).
 
 The person is shown a short code and Microsoft's address, signs in on any device, and the server polls Microsoft's
 token endpoint in the background. Nothing has to match this instance's address, so a LAN-only install works.
@@ -6,9 +7,11 @@ token endpoint in the background. Nothing has to match this instance's address, 
 What is kept where:
 - the refresh token: the vault, as `mail_oauth_refresh:<person_id>`;
 - the access token: memory only, renewed five minutes before it expires;
-- `mailauth:<person_id>` in the settings table: {'status': 'connected' | 'sign_in_again', 'scope', 'inbox', 'at'}.
+- `mailauth:<person_id>` in the settings table: {'status': 'connected' | 'sign_in_again', 'scope', 'inbox', 'account', 'at'},
+  `account` being the address of the Microsoft account that approved.
   "sign_in_again" is set when Microsoft refuses to renew for good (`invalid_grant`); the sending limits pause the
-  mailbox on it and the dashboard asks the person to reconnect.
+  mailbox on it and the dashboard asks the person to reconnect. A connection saved with the earlier SMTP and IMAP
+  scopes cannot be turned into a Graph one without the person's approval, so it reads as "sign in again" too.
 """
 from __future__ import annotations
 
@@ -20,23 +23,33 @@ from typing import Any
 
 import httpx
 
+from . import graph
 from .errors import Problem, VaultLocked
 
 # The maintainer's registered public client (personal accounts, device code on, no secret). Empty until one exists:
 # until then each operator registers their own and sets BROKERBANE_MS_CLIENT_ID.
 SHIPPED_CLIENT_ID = ''
 AUTHORITY = 'https://login.microsoftonline.com/consumers/oauth2/v2.0'
-SCOPE_SEND = 'https://outlook.office.com/SMTP.Send'
-SCOPE_IMAP = 'https://outlook.office.com/IMAP.AccessAsUser.All'
+SCOPE_SEND = 'https://graph.microsoft.com/Mail.Send'
+SCOPE_READ = 'https://graph.microsoft.com/Mail.Read'
+SCOPE_USER = 'https://graph.microsoft.com/User.Read'
 DEVICE_GRANT = 'urn:ietf:params:oauth:grant-type:device_code'
 RENEW_EARLY = 300  # seconds before expiry at which the access token is renewed
 NO_CLIENT_ID = ('No Microsoft client ID is set. Register a free app in Microsoft Entra (a public client for personal Microsoft '
                 'accounts, with public client flows allowed) and set BROKERBANE_MS_CLIENT_ID to its Application (client) ID.')
 SIGN_IN_AGAIN = 'Microsoft no longer accepts the saved sign-in. Connect the mailbox again in Settings.'
+SWITCHED = ('brokerbane now sends and reads Outlook.com mail through Microsoft Graph, which Microsoft asks you to approve once more. '
+            'Connect the mailbox again in Settings.')
 
 
 def scopes(inbox: bool = False) -> str:
-    return ' '.join([SCOPE_SEND, *([SCOPE_IMAP] if inbox else []), 'offline_access'])
+    return ' '.join([SCOPE_SEND, SCOPE_USER, *([SCOPE_READ] if inbox else []), 'offline_access'])
+
+
+def outdated(state: dict[str, Any]) -> bool:
+    """A connection saved before the switch to Graph (its scope names Outlook's SMTP and IMAP)."""
+    scope = str(state.get('scope') or '')
+    return state.get('status') == 'connected' and bool(scope) and 'graph.microsoft.com' not in scope
 
 
 @dataclass
@@ -154,7 +167,11 @@ class MicrosoftAuth:
         self.vault.set('mail_oauth_refresh:' + person_id, str(refresh))  # raises VaultLocked if locked: nothing half-done
         with self._lock:
             self._access[person_id] = (str(body['access_token']), self._clock() + float(body.get('expires_in') or 3600))
-        self.db.set_setting('mailauth:' + person_id, {'status': 'connected', 'scope': scope, 'inbox': inbox, 'at': int(self._clock())})
+        try:  # which account approved: shown in Settings, and compared with the mailbox's address
+            account = graph.me(str(body['access_token']), self._http)
+        except (graph.GraphError, OSError):
+            account = None
+        self.db.set_setting('mailauth:' + person_id, {'status': 'connected', 'scope': scope, 'inbox': inbox, 'account': account, 'at': int(self._clock())})
 
     def cancel(self, person_id: str) -> None:
         with self._lock:
@@ -177,8 +194,12 @@ class MicrosoftAuth:
             if cached and cached[1] - RENEW_EARLY > self._clock():
                 return cached[0]
             state = self.db.get_setting('mailauth:' + person_id) or {}
+            if outdated(state):
+                self._access.pop(person_id, None)
+                self.db.set_setting('mailauth:' + person_id, {**state, 'status': 'sign_in_again', 'reason': 'graph', 'at': int(self._clock())})
+                raise Problem(SWITCHED, status=409)
             if state.get('status') == 'sign_in_again':
-                raise Problem(SIGN_IN_AGAIN, status=409)
+                raise Problem(SWITCHED if state.get('reason') == 'graph' else SIGN_IN_AGAIN, status=409)
             refresh = self.vault.get('mail_oauth_refresh:' + person_id)
             if not refresh:
                 raise Problem('This mailbox is not connected to Microsoft yet. Connect it in Settings.', status=409)
@@ -210,23 +231,24 @@ class MicrosoftAuth:
         state = self.db.get_setting('mailauth:' + person_id) or {}
         has = getattr(self.vault, 'has', None)
         stored = has('mail_oauth_refresh:' + person_id) if has else bool(self.vault.get('mail_oauth_refresh:' + person_id))
-        return state.get('status') == 'connected' and bool(stored)
+        return state.get('status') == 'connected' and not outdated(state) and bool(stored)
 
     def needs_sign_in(self, person_id: str) -> bool:
-        return (self.db.get_setting('mailauth:' + person_id) or {}).get('status') == 'sign_in_again'
+        state = self.db.get_setting('mailauth:' + person_id) or {}
+        return state.get('status') == 'sign_in_again' or outdated(state)
 
     def status(self, person_id: str) -> dict[str, Any]:
         flow = self._flows.get(person_id)
         saved = self.db.get_setting('mailauth:' + person_id) or {}
         out: dict[str, Any] = {'configured': self.configured, 'state': 'none', 'message': '', 'inbox': bool(saved.get('inbox')),
-                               'user_code': None, 'verification_uri': None, 'expires_in': None, 'interval': None}
+                               'account': saved.get('account'), 'user_code': None, 'verification_uri': None, 'expires_in': None, 'interval': None}
         if flow is not None and flow.status != 'connected':
             out.update(state=flow.status, message=flow.message, user_code=flow.user_code, verification_uri=flow.verification_uri,
                        expires_in=max(0, int(flow.expires_at - self._clock())), interval=flow.interval, inbox=flow.inbox)
             if flow.status != 'pending':
                 out['user_code'] = None
-        elif saved.get('status') == 'sign_in_again':
-            out.update(state='sign_in_again', message=SIGN_IN_AGAIN)
+        elif saved.get('status') == 'sign_in_again' or outdated(saved):
+            out.update(state='sign_in_again', message=SWITCHED if outdated(saved) or saved.get('reason') == 'graph' else SIGN_IN_AGAIN)
         elif self.connected(person_id):
             out.update(state='connected', message='Connected.')
         return out

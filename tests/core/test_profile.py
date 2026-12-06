@@ -76,6 +76,7 @@ class ProfileTests(FdbCase):
         made = tracker.prepare(self.state, 2)
         local = made[1]['broker']
         self.state['brokers'][local]['only'] = ['california']
+        self.state['brokers'][made[0]['broker']]['only'] = ['california', 'uk']  # one that holds people in both places
         storage.save(self.state)
         mcp_call('fdb_setup', name='Avery Exampleton', email='avery@example.com', place='uk')
         self.state = storage.load()

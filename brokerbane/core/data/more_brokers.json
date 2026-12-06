@@ -1,5 +1,5 @@
 {
- "about": "Data brokers that are on no official registry. Each entry needs a name, a privacy email or a privacy page, and a link to evidence that the company sells, rents or shares personal information. Every address here was read on the company's own pages on the date in \"checked\". A company that holds people of one place only lists it in \"only\" (the place names this tool uses, such as \"eu\"), and nobody living elsewhere is made to write to it. Entries are reviewed before they are merged. \"looked_at\" names companies that were checked and not added, with the reason, so nobody checks them twice. \"dead\" lists registry addresses that cannot receive mail, or that answer they are not read for privacy requests or cannot match a request that names a person, or whose company says on its own pages that it takes requests only through its form or by phone, with the reason; the company takes the address another registry lists for it. \"found\" gives, by registry key, the address read on the company's own pages for a company the registries leave with no working address, or only the request page when the company takes requests nowhere else; a working registry address always wins. \"same\" says, by registry key, that two entries are one company when a typo keeps their names from matching. \"left_out\" names, by registry key, a registrant nobody is written to, with the reason: it has closed, or its own pages show a business that does not trade people's data, so a letter would only hand it a name it never had.",
+ "about": "Data brokers that are on no official registry. Each entry needs a name, a privacy email or a privacy page, and a link to evidence that the company sells, rents or shares personal information. Every address here was read on the company's own pages on the date in \"checked\". A company that holds people of one place only lists it in \"only\" (the place names this tool uses, such as \"eu\"), and nobody living elsewhere is made to write to it. Entries are reviewed before they are merged. \"looked_at\" names companies that were checked and not added, with the reason, so nobody checks them twice. \"dead\" lists registry addresses that cannot receive mail, or that answer they are not read for privacy requests or cannot match a request that names a person, or whose company says on its own pages that it takes requests only through its form or by phone, with the reason; the company takes the address another registry lists for it. \"found\" gives, by registry key, the address read on the company's own pages for a company the registries leave with no working address, or only the request page when the company takes requests nowhere else; a working registry address always wins. \"same\" says, by registry key, that two entries are one company when a typo keeps their names from matching. \"left_out\" names, by registry key, a registrant nobody is written to, with the reason: it has closed, or its own pages show a business that does not trade people's data, so a letter would only hand it a name it never had. \"regions\" sets, by registry key, the places whose people a registry company holds (the place names this tool uses, or \"global\"), with \"evidence\" read on its own pages and the date in \"checked\": for instance a privacy notice naming a representative in the European Union under GDPR Article 27. Without it, a company from a US state registry holds US residents, plus the places of its own country domain.",
  "brokers": [
   {
    "name": "Acxiom Deutschland GmbH",
@@ -1360,6 +1360,913 @@
     "us_other"
    ],
    "checked": "2026-12-04"
+  },
+  {
+   "name": "RealMaps S.r.l.",
+   "email": "info@realmaps.it",
+   "website": "https://realmaps.it",
+   "evidence": "https://realmaps.it/",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Unleadmited S.r.l.",
+   "email": "dpo@unleadmitedsrl.com",
+   "website": "https://www.vinciadesso.com",
+   "evidence": "https://www.vinciadesso.com/privacy",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "IQVIA Solutions Italy S.r.l. (OneKey)",
+   "email": "eu.dpo@iqvia.com",
+   "website": "https://www.iqvia.com",
+   "evidence": "https://iqvia.com/onekeyitalyit",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "COREGISTROS, S.L.U.",
+   "email": "dpo@coregistros.com",
+   "website": "https://www.coregistros.com",
+   "evidence": "https://www.coregistros.com/comprar-base-de-datos/",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Publiactivos Comunicación y Marketing, S.L.",
+   "email": "derechosrgpd@publiactivos.com",
+   "website": "https://publiactivos.com",
+   "evidence": "https://publiactivos.com/bases",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Grupo Español de Soluciones Digitales Integrales de Telecomunicaciones, S.L. (GESDITEL)",
+   "website": "https://gesditel.es",
+   "rights_url": "https://gesditel.es/contacto/",
+   "evidence": "https://gesditel.es/software-telemarketing/comprar-base-de-datos-particulares-espana",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "CTT - Correios de Portugal, S.A.",
+   "email": "privacidade.cliente@ctt.pt",
+   "website": "https://www.ctt.pt",
+   "evidence": "https://www.ctt.pt/empresas/marketing-publicidade/cttads/bases-dados-marketing",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Pinakes",
+   "email": "dpo@pinakes.be",
+   "website": "https://www.pinakes.be",
+   "evidence": "https://www.pinakes.be/overdedatabank",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Bizzy AI BV",
+   "email": "legal@bizzy.org",
+   "website": "https://bizzy.ai",
+   "rights_url": "https://form.bizzy.ai/report-an-issue",
+   "evidence": "https://bizzy.ai/en/terms-and-policies/privacy-statement",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Altares (Dun & Bradstreet Belgium)",
+   "email": "dpo@altares.com",
+   "website": "https://www.altares.be",
+   "evidence": "https://www.altares.be/en/legal/privacy-policy/",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Trends Business Information (Roularta Media Group)",
+   "email": "privacy@roularta.be",
+   "website": "https://www.roularta.com",
+   "evidence": "https://www.roularta.com/nl/privacy-policy",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Solvari (Solvari B.V.)",
+   "email": "privacy@solvari.com",
+   "website": "https://www.solvari.be",
+   "evidence": "https://www.solvari.be/nl/privacy",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "LeadAngels (ZionMedia BV)",
+   "email": "info@zionmedia.be",
+   "website": "https://leadangels.be",
+   "evidence": "https://leadangels.be/leads-kopen/",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Stellar (HeavenTech SA)",
+   "email": "andre.kilz@stellar.io",
+   "website": "https://stellar.io",
+   "evidence": "https://stellar.io/privacy-policy-platform",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Debesis Sp. z o.o.",
+   "email": "iod@debesis.pl",
+   "website": "https://debesis.pl",
+   "evidence": "https://debesis.pl/bazy-danych/",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Callone sp. z o.o.",
+   "email": "callone@serwisiod.pl",
+   "website": "https://callone.pl",
+   "evidence": "https://callone.pl/",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "BestInfo (Lukasz Siwko)",
+   "website": "https://www.bestinfo.com.pl",
+   "rights_url": "https://www.bestinfo.com.pl/polityka-prywatnosci/",
+   "evidence": "https://www.bestinfo.com.pl/baza-klientow/",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Media Sens (Martyna Wiecek)",
+   "email": "iod@mediasens.pl",
+   "website": "https://mediasens.pl",
+   "rights_url": "https://mediasens.pl/usun-dane/",
+   "evidence": "https://mediasens.pl/bazy-danych/",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "JPZ Media (Jacek Zielinski)",
+   "website": "https://jpzmedia.pl",
+   "rights_url": "https://jpzmedia.pl/usun-dane/",
+   "evidence": "https://jpzmedia.pl/",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "TARGET MEDIA (Skorzewo near Poznan)",
+   "email": "bazy@target-media.pl",
+   "website": "https://target-media24.pl",
+   "rights_url": "https://target-media24.pl/kontakt/",
+   "evidence": "https://target-media24.pl/oferta/b2c-baza-konsumencka/",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Invest Lead Sp. z o.o.",
+   "email": "iod@investlead.pl",
+   "website": "https://investlead.pl",
+   "evidence": "https://investlead.pl/leady-sprzedazowe-kredyt-hipoteczny/",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Leady (leady.pl)",
+   "website": "https://leady.pl",
+   "rights_url": "https://leady.pl/wycofanie-zgody",
+   "evidence": "https://leady.pl/gielda-leadow",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Dataset s.r.o.",
+   "email": "sales@dataset.eu",
+   "website": "https://www.dataset.sk",
+   "evidence": "https://www.dataset.sk/?pg=predaj-a-prenajom-databaz",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Sweepstake Management s.r.o.",
+   "email": "info@sweepstake.cz",
+   "website": "https://www.sweepstake.cz",
+   "evidence": "https://www.sweepstake.cz/cs_CZ/our-services/telemarketing-data/",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "LeadCore Properties s.r.o.",
+   "email": "rudolf@leadyzrealit.cz",
+   "website": "https://leadyzrealit.cz",
+   "evidence": "https://leadyzrealit.cz/",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Fanl s.r.o. (OverenéLeady.cz)",
+   "email": "gdpr@overeneleady.cz",
+   "website": "https://overeneleady.cz",
+   "evidence": "https://overeneleady.cz/",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "PVJ service s.r.o. (Uspesne finance)",
+   "email": "info@uspesnefinance.cz",
+   "website": "https://uspesnefinance.cz",
+   "evidence": "https://uspesnefinance.cz/",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Nejleady (Katerina Valkova)",
+   "email": "info@nejleady.cz",
+   "website": "https://www.nejleady.cz",
+   "evidence": "https://www.nejleady.cz/",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Leadify (Vaclav Kolar)",
+   "email": "info@leadify.cz",
+   "website": "https://www.leadify.cz",
+   "evidence": "https://www.leadify.cz/",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Premiumleads (Vaclav Kolar)",
+   "email": "info@premiumleads.cz",
+   "website": "https://www.premiumleads.cz",
+   "evidence": "https://www.premiumleads.cz/obchodni-podminky",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Hitellead.hu (Kajtor Gergo e.v., Fonix Hiteliroda)",
+   "email": "gdpr@hitellead.hu",
+   "website": "https://hitellead.hu",
+   "evidence": "https://hitellead.hu/",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Pallas Communications Reklamugynokseg Kft. (EmailCimlista.hu)",
+   "email": "cimlista@emailcimlista.hu",
+   "website": "https://emailcimlista.hu",
+   "evidence": "https://emailcimlista.hu/e-mail-lista-berlese/",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Callity (SC ROSTO SRL)",
+   "website": "https://callity.eu",
+   "rights_url": "https://callity.eu/protectia-datelor/",
+   "evidence": "https://callity.eu/inchiriere-baze-date/",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Client Solutions Group (Romania)",
+   "website": "https://www.clientsolutions.ro",
+   "rights_url": "https://www.clientsolutions.ro/en/contact-2/",
+   "evidence": "https://www.clientsolutions.ro/en/databases-individuals-persons-b2c/",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Agentie Leads RO",
+   "email": "contact@agentieleads.ro",
+   "website": "https://agentieleads.ro",
+   "evidence": "https://agentieleads.ro/",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Metrica Ltd (Mediapost Hit Mail group, Bulgaria)",
+   "email": "privacy@metrica.bg",
+   "website": "https://metrica.bg",
+   "evidence": "https://metrica.bg/en/%D0%BF%D1%80%D0%BE%D0%B4%D0%B0%D0%B6%D0%B1%D0%B0-%D0%BD%D0%B0-%D0%B1%D0%B0%D0%B7%D0%B8-%D0%B4%D0%B0%D0%BD%D0%BD%D0%B8-en/",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Liebetrau Listservice GmbH",
+   "email": "answers@liebetrau-listservice.de",
+   "website": "https://www.liebetrau-listservice.de",
+   "rights_url": "https://www.liebetrau-listservice.de/en/hinweise-fuer-verbraucher/",
+   "evidence": "https://www.liebetrau-listservice.de/en/leistungen-2/addresses/list-brokerage-for-consumer-addresses/",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "a+s DialogGroup GmbH",
+   "email": "datenschutz@as-dialoggroup.de",
+   "website": "https://as-dialoggroup.de",
+   "evidence": "https://as-dialoggroup.de/adressen-kaufen/",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "FOXBOX direct AG",
+   "website": "https://www.foxbox-direct.ch",
+   "rights_url": "https://www.foxbox-direct.ch/de/impressum/datenschutz.php",
+   "evidence": "https://www.foxbox-direct.ch/de/leistungen/adressen-und-beilagen.php",
+   "only": [
+    "switzerland"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "CEBUS Marketing (Anna Calandri)",
+   "website": "https://cebus.net",
+   "rights_url": "https://cebus.net/de/contact.htm",
+   "evidence": "https://cebus.net/de/index.htm",
+   "only": [
+    "eu",
+    "switzerland"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Legendmarketing GmbH",
+   "email": "datenschutz@legendmarketing.ch",
+   "website": "https://www.legendmarketing.ch",
+   "rights_url": "https://www.legendmarketing.ch/datenschutzerklaerung/",
+   "evidence": "https://www.legendmarketing.ch/leads-und-adressdaten/b2c-leads-und-adressdaten/b2c-privatadressen-postalisch-valide-konsumentenadressen/",
+   "only": [
+    "switzerland"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "VSG Direktwerbung GmbH",
+   "email": "office@vsgdirekt.at",
+   "website": "https://www.vsgdirekt.at",
+   "evidence": "https://www.vsgdirekt.at/datenschutz",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "adRom Media Marketing GmbH",
+   "email": "datenschutz@adrom.net",
+   "website": "https://www.adrom.net",
+   "evidence": "https://www.adrom.net/adressvermietung/produktuebersicht-adressen-mieten.html",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Inside Lead GmbH",
+   "email": "service@inside-lead.com",
+   "website": "https://www.inside-lead.com",
+   "evidence": "https://www.inside-lead.com/#agb",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Trebbau direct media GmbH",
+   "website": "https://www.trebbau.com",
+   "rights_url": "https://www.trebbau.com/datenschutz/",
+   "evidence": "https://www.trebbau.com/leistungen/listbroking/b2c-adressen/",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Fabian Wolf - Data Services (adressbar.de)",
+   "email": "datenschutz@adressbar.de",
+   "website": "https://adressbar.de",
+   "evidence": "https://adressbar.de",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "vitalox Informationssysteme GmbH",
+   "email": "datenschutz@vitalox.de",
+   "website": "https://www.vitalox.de",
+   "evidence": "https://www.vitalox.de/datenschutz/",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "interfon adress Gesellschaft für AdressenResearch mbH",
+   "email": "datenschutzbeauftragter@interfon-adress.de",
+   "website": "https://www.interfon-adress.de",
+   "evidence": "https://interfon-adress.de/datenschutzerklaerung-adressverlag/",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Dialoghaus Beratungsgesellschaft für Dialogkommunikation mbH",
+   "email": "datenschutz@dialoghaus.com",
+   "website": "https://dialoghaus-adressen.de",
+   "evidence": "https://dialoghaus-adressen.de/",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "REXAGO Information GmbH",
+   "website": "https://www.rexago.com",
+   "rights_url": "https://www.rexago.com/de/datenschutz/",
+   "evidence": "https://www.rexago.com/",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "webvalid GmbH",
+   "website": "https://www.webvalid.de",
+   "rights_url": "https://webvalid.de/datenschutz",
+   "evidence": "https://www.webvalid.de/",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Business Data Solutions GmbH & Co. KG",
+   "email": "dsb@bds-online.com",
+   "website": "https://www.bds-online.com",
+   "evidence": "https://www.bds-online.com/",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Jannausch Dialogmarketing GmbH",
+   "email": "datenschutz@jannausch.de",
+   "website": "https://www.jannausch.de",
+   "evidence": "https://www.jannausch.de/datenschutz-adressenverlag/",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "B2B-Datenbank.de",
+   "email": "datenschutz@b2b-datenbank.de",
+   "website": "https://b2b-datenbank.de",
+   "evidence": "https://b2b-datenbank.de/",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "TAGADAMEDIA",
+   "email": "dpo@tagadamedia.com",
+   "website": "https://www.tagadamedia.com/",
+   "evidence": "https://www.tagadamedia.com/",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "EDICTALYS (OptinPlay)",
+   "email": "contact@edictalys.fr",
+   "website": "https://www.edictalys.com/",
+   "evidence": "https://www.edictalys.com/index.html",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "DIRECT BUSINESS CONSUMERS (DBC France)",
+   "email": "dpo@directbusiness.fr",
+   "website": "https://dbcfrance.com/",
+   "evidence": "https://dbcfrance.com/ref/location-base-de-donnees-particuliers-csp-plus.html",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "IDEABASE (Ideactif)",
+   "email": "dpo@ideabase.fr",
+   "website": "https://www.ideactif-md.com/",
+   "evidence": "https://www.ideactif-md.com/fichiers/location-fichiers-adresses-btoc-themes/",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "MKD Groupe",
+   "email": "dpo@mkdgroupe.com",
+   "website": "https://mkdgroupe.com/",
+   "rights_url": "https://rgpd.mkdgroupe.dev/droits/nouvelle",
+   "evidence": "https://mkdgroupe.com/fichiers-btoc/",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "WEBRIVAGE",
+   "email": "dpo@webrivage.com",
+   "website": "https://webrivage.com/",
+   "rights_url": "https://webrivage.com/protection-des-donnees/",
+   "evidence": "https://webrivage.com/",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "DOLEAD SAS",
+   "email": "dpo@dolead.com",
+   "website": "https://www.dolead.com/",
+   "evidence": "https://www.dolead.com/politique-de-confidentialite",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "SLS Data",
+   "website": "https://www.sls-data.io/",
+   "rights_url": "https://www.sls-data.io/politique-de-confidentialite",
+   "evidence": "https://www.sls-data.io/",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "KASPR SAS",
+   "email": "privacy@kaspr.io",
+   "website": "https://www.kaspr.io/",
+   "rights_url": "https://kaspr.privacy.saymine.io/kaspr",
+   "evidence": "https://www.kaspr.io/privacy-policy",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "CEGEDIM (CEGDB reference file, Gers SAS, Medexact)",
+   "email": "cnil@cegedim.fr",
+   "website": "https://www.cegedim.fr/",
+   "evidence": "https://www.cegedim.fr/RGPD/Notice_information_CEGDB.pdf",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "ALTARES - D&B (Sales Intelligence, Manageo, Verif.com)",
+   "website": "https://www.manageo.fr/",
+   "rights_url": "https://www.manageo.fr/infos/politique-gestion-donnees.html",
+   "evidence": "https://www.manageo.fr/infos/politique-gestion-donnees.html",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "SMART DATA (SocieteInfo)",
+   "email": "dpo@societeinfo.com",
+   "website": "https://societeinfo.com/",
+   "rights_url": "https://share.hsforms.com/14hYSqekRQqe-1i2O8ghf6Abmpir",
+   "evidence": "https://societeinfo.com/privacy",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "NOMINATION",
+   "email": "privacy@nomination.fr",
+   "website": "https://www.nomination.fr/",
+   "evidence": "https://www.nomination.fr/",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "PostNord Group AB (PostNord Sverige, address purchase)",
+   "email": "dataprotectionofficer@postnord.com",
+   "website": "https://www.postnord.se",
+   "evidence": "https://shop-prod.postnord.com/en/business/sending/advertisement-and-periodicals/addresses",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Marknadsinformation i Sverige AB (Personkontakt.se)",
+   "email": "dataskyddsombud@marknadsinformation.se",
+   "website": "https://www.marknadsinformation.se",
+   "evidence": "https://www.personkontakt.se/",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Infoservice i Kalmar AB",
+   "email": "info@infoserviceab.se",
+   "website": "https://infoserviceab.se",
+   "evidence": "https://infoserviceab.se/print-och-tryckeri/adresserad-direktreklam/kopa-adresslistor/",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Fastighetsregistret i Gävle AB (Sveriges Fastighetsregister)",
+   "email": "info@sverigesfastighetsregister.se",
+   "website": "https://www.sverigesfastighetsregister.se",
+   "evidence": "https://www.sverigesfastighetsregister.se/",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Vainu Software Oy",
+   "email": "privacy@vainu.io",
+   "website": "https://www.vainu.com",
+   "evidence": "https://vainu.com/legal-stuff/database-privacy-statement",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Funnelfeedr AB",
+   "email": "privacy@funnelfeedr.com",
+   "website": "https://funnelfeedr.com",
+   "evidence": "https://funnelfeedr.com/legal/privacy-policy",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Sales Led Oy (Nordic Lead Database, Clevenio)",
+   "email": "aleksi@clevenio.com",
+   "website": "https://nordicleaddatabase.com",
+   "evidence": "https://nordicleaddatabase.com/",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Profinder (Finland)",
+   "email": "tuki@profinder.fi",
+   "website": "https://www.profinder.fi",
+   "evidence": "https://www.profinder.fi/tietosuojaseloste/",
+   "only": [
+    "eu"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "GetYa Marketing Management FZCO (DataMembership.com)",
+   "email": "support@datamembership.com",
+   "website": "https://datamembership.com",
+   "evidence": "https://www.datamembership.com/privacy.php",
+   "only": [
+    "uk"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "WRM Media Ltd",
+   "email": "info@wrm-media.com",
+   "website": "https://www.wrm-media.com",
+   "evidence": "https://prizereactor.co.uk/privacy-policy",
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Newscore Media LLC",
+   "website": "https://www.newscoremedia.com",
+   "rights_url": "https://www.thepreference.center/",
+   "evidence": "https://www.newscoremedia.com/data-compliance",
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Email Management PVT Ltd (Promotional Sender)",
+   "website": "https://promotionalsender.co.uk",
+   "rights_url": "https://www.thepreference.center/",
+   "evidence": "https://promotionalsender.co.uk/",
+   "only": [
+    "uk"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Web-Clubs Digital Ltd",
+   "email": "dpo@web-clubs.co.uk",
+   "website": "https://www.web-clubs.co.uk",
+   "evidence": "https://www.web-clubs.co.uk/privacy-policy/",
+   "only": [
+    "uk"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Jungle Bee N.V.",
+   "email": "dpo@junglebeegroup.com",
+   "website": "https://www.junglebeegroup.com",
+   "rights_url": "https://www.junglebeegroup.com/opt-out.html",
+   "evidence": "https://www.junglebeegroup.com/",
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "QubiQ Digital B.V.",
+   "website": "https://www.qubiqdigital.com",
+   "rights_url": "https://qubiqdigitalbv.gdprlocal.com/uk",
+   "evidence": "https://www.qubiqdigital.com/",
+   "only": [
+    "eu",
+    "uk"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Marketscan Ltd",
+   "website": "https://www.marketscan.co.uk",
+   "rights_url": "https://www.marketscan.co.uk/contact/",
+   "evidence": "https://www.marketscan.co.uk/terms-privacy/",
+   "only": [
+    "uk"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Intertec Data Solutions Ltd (Prospect360)",
+   "email": "data@prospect360.co.uk",
+   "website": "https://www.prospect360.co.uk",
+   "rights_url": "https://www.prospect360.co.uk/compliance/your-rights/",
+   "evidence": "https://www.prospect360.co.uk/",
+   "only": [
+    "uk"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "The Data Partnership Ltd (TDP Agency)",
+   "email": "compliance@tdp.agency",
+   "website": "https://tdp.agency",
+   "rights_url": "https://tdp.agency/compliance/",
+   "evidence": "https://tdp.agency/compliance/",
+   "only": [
+    "uk"
+   ],
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "SignalHire Sp. z o. o.",
+   "website": "https://www.signalhire.com",
+   "rights_url": "https://www.signalhire.com/opt-out",
+   "evidence": "https://www.signalhire.com/privacy",
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Binary House LLC (Coresignal)",
+   "website": "https://coresignal.com",
+   "rights_url": "https://coresignal.com/privacy-rights/",
+   "evidence": "https://coresignal.com/privacy-policy/",
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Bright Data Ltd",
+   "email": "privacy@brightdata.com",
+   "website": "https://brightdata.com",
+   "rights_url": "https://brightdata.com/privacy#rights",
+   "evidence": "https://brightdata.com/privacy/",
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "AmazingHiring, Inc.",
+   "email": "dpo@amazinghiring.com",
+   "website": "https://amazinghiring.com",
+   "rights_url": "https://www.amazinghiring.com/gdpr-form/",
+   "evidence": "https://amazinghiring.com/privacy-policy/",
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "Spokesly Inc. (DataCaptive)",
+   "website": "https://www.datacaptive.com",
+   "rights_url": "https://www.datacaptive.com/unsubscribe/#opt-out",
+   "evidence": "https://www.datacaptive.com/privacy-center/",
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "CallApp Software Ltd",
+   "email": "dpo@callapp.com",
+   "website": "https://www.callapp.com",
+   "rights_url": "https://www.callapp.com/unlist",
+   "evidence": "https://callapp.com/privacy-policy/",
+   "checked": "2026-12-06"
+  },
+  {
+   "name": "N.F.O Software Development Ltd (ME)",
+   "website": "https://me.app",
+   "rights_url": "https://me.app/opt-out/",
+   "evidence": "https://me.app/privacy-policy",
+   "checked": "2026-12-06"
   }
  ],
  "looked_at": {
@@ -1840,7 +2747,219 @@
   "RecentArrests.org": "Read 2026-12-04. Its own page says it does not host or republish arrest records, mugshots or jail rosters and only points to official portals.",
   "Texas Arrests (texasarrests.org)": "Read 2026-12-04. Guide text about arrest records; its privacy request form covers visitors' own account data, and no sentence says it holds records about people.",
   "The Georgia Gazette": "Read 2026-12-04. A news publisher that reports arrests and has its own removal request page; a newsroom, not a data broker.",
-  "WhosArrested.com": "Read 2026-12-04. Its terms say searches may be passed to other services; its opt-out link leads back to the home page."
+  "WhosArrested.com": "Read 2026-12-04. Its terms say searches may be passed to other services; its opt-out link leads back to the home page.",
+  "Axesor Conocer para Decidir S.A.U.": "Read 2026-12-06. AEPD fined it EUR 160,000 (EXP202511665 / PS/00464/2025) for reselling autonomos' data from the Camerdata chain for marketing, but its own site (axesor.es, including its privacy page and the bases-datos-particulares promo page) returned empty content or too many redirects, so no own-site evidence could be read. Worth a manual look; a search snippet showed dpd@axesor.es as a rights address but it was not confirmed on the page.",
+  "Camerdata S.A.": "Read 2026-12-06. AEPD ordered it to stop passing Chamber of Commerce autonomos data to Informa, Iberinform Internacional and Datacentric, but camerdata.es and camerdata.com fail certificate checks, so the own site could not be read.",
+  "KARMA RESPONSE, S.L.": "Read 2026-12-06. Listed in the Datenanfragen database (dpo@karmaresponse.com, Italy and Spain, ads), but karmaresponse.com has an expired certificate and could not be read, so nothing on its own site could be verified.",
+  "Consodata s.r.l.": "Read 2026-12-06. The Garante barred Consodata S.p.A. in 2008 from using pre-2005 directory data and sanctioned it later. Its current site claims 15 million direct marketing contacts but its notice covers only the contact form and never says lists are sold or rented.",
+  "Telextra S.r.l.": "Read 2026-12-06. Garante 2008 and 2010 decisions on licensing fixed-line subscriber data. Its site has an expired certificate and the decisions are old, so no current evidence.",
+  "Conversion Media S.r.l.": "Read 2026-12-06. Named in Garante provvedimento 10227081 as seller of pre-qualified leads, but its website could not be located or opened (SSL handshake failure on conversionmedia.it). Its subsidiary Unleadmited was added instead.",
+  "Flamel S.r.l.": "Read 2026-12-06. Named in Garante provvedimento 10234589 (EUR 15,000). It supplies leads to a water-purifier client and says it does not sell lists; flamel.it belongs to an unrelated company, so no own-site evidence was found.",
+  "Wonderlead Global Ltd": "Read 2026-12-06. UK company named in Garante provvedimento 10234589 as a list provider; outside this region and its own site was not opened.",
+  "Toleadoo GmbH": "Read 2026-12-06. German list provider named in the Garante's Altroconsumo decision. Its contact page states that email addresses may not be passed to third parties for marketing and shows no sale of data, so it was not added.",
+  "Digilab S.r.l.": "Read 2026-12-06. Garante provvedimento of 25 September 2025: an email-marketing agency that buys or rents lists; it does not sell data and the list providers are redacted in the decision.",
+  "MAS S.r.l. / MAS S.r.l.s. / Sesta Impresa S.r.l. / Arnia società cooperativa": "Read 2026-12-06. Garante 2023 call-centre case: these companies bought illegally produced lists and ran telemarketing. They are buyers, not list sellers, and no own-site evidence was found.",
+  "Bakeca S.r.l.": "Read 2026-12-06. Garante decision says user data may be passed to third parties only on specific consent, but bakeca.it returned 403 to the reader, so its notice could not be read.",
+  "Kompass Italia / Kompass Spain": "Read 2026-12-06. B2B directory. kompass.com pages returned 403 and could not be read.",
+  "QuanticData (quanticdata.it)": "Read 2026-12-06. Sells lists of Italian companies, not of individuals. Its FAQ says a work email can be personal data, but no personal lists are offered.",
+  "Publiemail (publiemail.es)": "Read 2026-12-06. Sells Spanish B2B company databases with company-level fields only; no named individuals and no privacy contact address on the page.",
+  "PC MARKET & WEB DIGITAL, S.L. (mailmarketing.store)": "Read 2026-12-06. Its FAQ says its databases contain only companies and never individuals.",
+  "MAILOAD DIGITAL COMPANY S.A.S. (Maiload)": "Read 2026-12-06. Sells Italian and international company email lists with company-level fields; no names of individuals.",
+  "Central de Comunicacion (centraldecomunicacion.es)": "Read 2026-12-06. Its page says its lists contain only companies and never data about persons.",
+  "qdq (Grupo qdq)": "Read 2026-12-06. Business directory of companies; the page does not show data on individuals or any data sale.",
+  "Kapta (kapta.es)": "Read 2026-12-06. No statement on selling or renting lists; its privacy notice says no data is passed to third parties.",
+  "DATCON NORTE S.L.U. (datcon-norte.com)": "Read 2026-12-06. Home page makes no statement about selling or renting databases of individuals; only a DPO service is advertised.",
+  "IQVIA Information, S.A. (OneKey Spain)": "Read 2026-12-06. The Spanish OneKey notice (iqvia.com/onekeyspaines) is dated 2018, names the old imshealth.com contact address (onekey.lopd@es.imshealth.com) and may be out of date, so it was not added. The Italian OneKey entity was added instead.",
+  "Experian Italia": "Read 2026-12-06. Home page shows only credit information and fraud services; no marketing data line found.",
+  "Aplicaciones Estadisticas y Consultoria, S.L.": "Read 2026-12-06. Named on informa.es as partner for its household income database; own site not found.",
+  "Infocif (infocif.es)": "Read 2026-12-06. Domain is parked and for sale; nothing to read.",
+  "Mediapost Spain (mediapost.es)": "Read 2026-12-06. Redirects to muviria.es, a different business; not opened.",
+  "Manclic Marketing, S.L. / Synertec Group, S.L. / Lead Conversion S.L.": "Read 2026-12-06. Named in old AEPD decisions on database sales (PS/00129/2015, PS/00138/2016, E/01634/2016), but no working own website was found.",
+  "Yellow Pages (Malta) Ltd": "Read 2026-12-06. Business directory; its page shows no sale of personal data and no individuals listed. Not added.",
+  "MaltaPost p.l.c.": "Read 2026-12-06. Home page mentions 'Data Collection' and direct mail services only; no statement of selling or renting data of individuals.",
+  "Cyprus Post": "Read 2026-12-06. Home page makes no statement about mailing lists or databases; its privacy policy was not read for data sales.",
+  "ELTA (Hellenic Post)": "Read 2026-12-06. Home page shows only a navigation menu; no statement about lists or databases.",
+  "11888 (OTE / Hellenic Telecommunications Organization)": "Read 2026-12-06. Name and number directory run by the telephone provider; like the other directories already in looked_at, changes and deletions go through the provider, so not added.",
+  "Vrisko.gr and Xrysos Odigos (xo.gr)": "Read 2026-12-06. Greek directories; both returned 403 to the reader and could not be read.",
+  "Pelatologio.gr": "Read 2026-12-06. Business information site; the page does not say it sells databases or lists of individuals.",
+  "openthebox (Pulsar-IT BV)": "Read 2026-12-06. Shows company-register data on directors, and its policy says the purpose is expressly not direct marketing.",
+  "InfobelPro (Infobel SA)": "Read 2026-12-06. Its pages (infobelpro.com, including the privacy policy) returned 403 to the reader, so nothing could be confirmed. The EDPB study says it sells consumer and business contact files; worth retrying by hand.",
+  "Target Search BV": "Read 2026-12-06. Its privacy policy says data goes only to the client who ordered it; the ethnomarketing page describes enriching a client's own database, not selling lists.",
+  "Sirius Insight": "Read 2026-12-06. Its privacy policy says the Dividuals segmentation data contains no personal data; nothing read shows named data being passed on.",
+  "Freedelity (CustoCentrix, MyFreedelity)": "Read 2026-12-06. Its page describes a retail data pool but says nothing on selling or sharing personal data; the privacy page text did not load.",
+  "GeoPostcodes": "Read 2026-12-06. Postal code data; its policy says identifiable personal data is not sent to third persons without permission and only anonymised data is passed on.",
+  "Belgium Corporate Investigators": "Read 2026-12-06. The website domain no longer resolves, so nothing could be confirmed.",
+  "DPG Media DataLab": "Read 2026-12-06. The reader was refused access to dpgmediagroup.com, so nothing could be confirmed.",
+  "Ads&Data": "Read 2026-12-06. The privacy page listed in the EDPB study returned 404; nothing could be confirmed.",
+  "data.be": "Read 2026-12-06. Its pages returned 403 to the reader, so nothing could be confirmed.",
+  "PHCom": "Read 2026-12-06. Its privacy page says personal data is never shared with third parties for commercial purposes; the database is offered as a SaaS tool.",
+  "Uman.ai": "Read 2026-12-06. Its privacy notice covers only its own clients and visitors, and its site says it never shares data with third parties.",
+  "Volcaino": "Read 2026-12-06. The site failed to load (SSL handshake error), so nothing could be confirmed.",
+  "Bobex": "Read 2026-12-06. Its privacy policy passes users' quote requests to suppliers, but states 'Bobex verkoopt geen persoonsgegevens aan derden'.",
+  "Geens": "Read 2026-12-06. Its privacy policy does not mention selling or sharing personal data through a marketplace.",
+  "Profila": "Read 2026-12-06. Its site says brands never see the user and no personal data is shared.",
+  "Realo": "Read 2026-12-06. Its privacy policy says it sells no data to third parties and passes data on only for the user's own requests.",
+  "GIM": "Read 2026-12-06. Its privacy policy says personal data is neither sold nor rented to third parties.",
+  "Joyn": "Read 2026-12-06. The privacy page body did not load, so nothing could be confirmed.",
+  "Data Ireland (An Post)": "Read 2026-12-06. dataireland.ie returned SSL errors, so nothing could be confirmed on its own site. A directory entry says it rents consumer lists; worth retrying by hand.",
+  "An Post Admailer / GeoDirectory": "Read 2026-12-06. Pages describe address data and audience targeting by area; the GeoDirectory privacy policy says data is not given to third parties for marketing and shows no named individual data being sold.",
+  "Experian Ireland": "Read 2026-12-06. Its pages mention marketing databases and a 420,000-household consumer file but do not say named consumer data is sold or rented; its privacy policy is silent on it.",
+  "Experian Nederland": "Read 2026-12-06. The privacy page tried returned 404; nothing could be confirmed.",
+  "LiveRamp Netherlands B.V.": "Read 2026-12-06. Its Dutch privacy notice does not say personal data is shared with data buyers; the US parent is already on the registry list.",
+  "BoldData": "Read 2026-12-06. Its site now redirects to companydata.com, which is CompanyData.com Consumer Data B.V., already in the list.",
+  "Ad Hoc Data B.V.": "Read 2026-12-06. Sells company-level address files; nothing read shows named individuals.",
+  "Cendris (PostNL)": "Read 2026-12-06. The site failed to load (TLS error), so nothing could be confirmed.",
+  "Kompass": "Read 2026-12-06. Its pages returned 403 to the reader, so nothing could be confirmed.",
+  "Werkspot": "Read 2026-12-06. Its privacy page returned 403 to the reader, so nothing could be confirmed.",
+  "Vision-Net (CRIF)": "Read 2026-12-06. Irish company and director registry reports, part of CRIF; credit information, which this tool does not cover.",
+  "FCR Media Belgium": "Read 2026-12-06. A digital marketing agency for small businesses and the Goudengids directory; nothing read shows personal data being sold.",
+  "Sales.Rocks BV": "Read 2026-12-06. Its site says it stopped operating on 1 January 2026.",
+  "Topmedia B.V.": "Read 2026-12-06. Sells laptop spare parts; not a data business.",
+  "Goudengids (Pages d'Or)": "Read 2026-12-06. A directory of businesses; nothing read shows data about private individuals being sold.",
+  "Cegedim (OneKey search)": "Read 2026-12-06. Searched for a Cegedim OneKey notice; OneKey belongs to IQVIA, which is added instead.",
+  "Dun & Bradstreet Polska (Bisnode)": "Read 2026-12-06. The blog page https://www.dnb.com/pl-pl/newsy-artykuly/baza-maili-osob-prywatnych-i-firm.html talks about e-mail lists of private persons but is an article, and the privacy notice says nothing about selling individuals' data. Its e-mail addresses were obfuscated and unreadable. Not added.",
+  "Dun & Bradstreet Czech Republic / Hungary": "Read 2026-12-06. Pages describe B2B marketing data and contacts generally, without saying named individuals are sold. Not added.",
+  "ZN Direct": "Read 2026-12-06. States 'Nie sprzedajemy baz danych'. Information site only.",
+  "Lead.pl": "Read 2026-12-06. States it does not trade in lead records or resell contacts; contacts belong to the customer's agency.",
+  "LeadGuru (Lucky.pl Sp. z o.o.)": "Read 2026-12-06. Sells leads, but the page never says they include contact data of individuals. Not added.",
+  "Biztositasi Leadek Neked (BLN Media Platform Kft.)": "Read 2026-12-06. Sells archived lead packages, but the page does not say what personal data a lead holds. Not added.",
+  "Endlesslead": "Read 2026-12-06. Leads come from the client's own campaign, not a resold database; data fields not stated. Not added.",
+  "Optimusz Kft. (nyeremenyjatekok.hu)": "Read 2026-12-06. Named in NAIH decisions of 2014-2015 (adatberles). Its own site now speaks only of sending campaigns to its prize-game users and says nothing about passing on data. Not added.",
+  "M.C. Direct Kft.": "Search snippet only (not opened). NAIH/2015/545 decision describes 'adatberles' for telesales; own website not found. Not added.",
+  "CID Ceg-Info Direkt": "Search snippet only (not opened). NAIH/2015/515 decision on data rental; own website not found. Not added.",
+  "Jaguar Media Kft.": "Search snippet only (not opened). NAIH decision NAIH-505/2014 on telemarketing data transfers; own website not found. Not added.",
+  "Marketing Direct (Kendall Enterprise Group SRL) / Firmeo": "Read 2026-12-06. Sells company lists with contact persons, but only B2B fields are shown and no privacy address is published. Not added.",
+  "Dimar Group s.r.o.": "Read 2026-12-06. Homepage mentions B2B databases and data management; no statement that it sells or rents personal data. Not added.",
+  "DATABOX / Zive firmy": "Read 2026-12-06. Company catalogue only; no named individuals. Not added.",
+  "Marketingove databaze s.r.o.": "Read 2026-12-06. Company data by IC; no individuals' contacts mentioned. Not added.",
+  "Mailexpert (Czech)": "Read 2026-12-06. Company and organisation lists; no operator name given and no individuals clearly included. Not added.",
+  "baza-danni.com": "Read 2026-12-06. Mostly company data; only a vague mention of 'database of persons and firms'; no operator named. Not added.",
+  "direktnimarketing.eu": "Read 2026-12-06. Advertises a phone directory of Croatian individuals, but the site shows no operator, a gmail contact and unrelated gambling links. Too untrustworthy to list.",
+  "CompanyWall Business (Slovenia, Hungary, Croatia)": "Read 2026-12-06. Sells marketing lists of companies and sole traders; private persons are not mentioned and no privacy e-mail was found. Not added.",
+  "Listafirme.ro": "Read 2026-12-06. Company register data; the page does not say individuals' data is sold. Not added.",
+  "Rejestr.io / Aleo": "Not read: the site returned HTTP 403 to automated fetches. Not added.",
+  "i-group.cz": "Not read: certificate error on fetch. Search snippet mentioned a B2C list of 5.5 million addresses, unverified. Not added.",
+  "DirectSoft s.r.o.": "Search snippet only. Listed as selling household databases on firmy.cz; own site not found. Not added.",
+  "Posta Slovenije (preference database)": "Read 2026-12-06 (ZDDM article only). Rents a preference database of consumers, but its own pages could not be opened. Not added.",
+  "SOLIDIS / Zaplo Finance": "Read 2026-12-06 (UOOU pages). Fined as buyers of third-party databases, not sellers. Seller not named.",
+  "Konsumencka baza danych (konsumenckabazadanych.pl)": "Read 2026-12-06. Operated by Debesis Sp. z o.o.; listed under Debesis.",
+  "performance werk GmbH": "Read 2026-12-06. Its own pages say it does no address trading.",
+  "24seven Leads GmbH": "Read 2026-12-06. Its privacy notice says personal data is not passed on.",
+  "Adresskontor GmbH (firmenliste.net)": "Read 2026-12-06. B2B company data from public sources; the managing director's name only on request; no privacy email readable on the page.",
+  "Address-Base GmbH & Co. KG": "Read 2026-12-06. Sells business addresses, 'often' with a contact person; its privacy page does not say personal data of contacts is sold and gives no consumer product.",
+  "adresspool.com": "Read 2026-12-06. Operator is 'Digital Delivery Solutions' in Delaware, USA, not a German-speaking company; no privacy email.",
+  "blueleads GmbH": "Read 2026-12-06. Its privacy notice shows no passing of lead data to third parties beyond ad cookies.",
+  "Skyline Performance GmbH (complead)": "Read 2026-12-06. Privacy notice says data is not passed on to third parties beyond service providers.",
+  "Lead Spot Media GmbH": "Read 2026-12-06. Lists co-registration but its privacy notice does not say any data is passed to partners.",
+  "marketwing GmbH": "Read 2026-12-06. Marketing agency; privacy notice shows no sale or sharing of personal data.",
+  "Performance Lead GmbH": "Read 2026-12-06. Only ad tracking and affiliate cookies; no sale or sharing of address or lead data shown.",
+  "adtargeting GmbH": "Read 2026-12-06. Only ad tracking and cookie sharing; no sale of contact data shown.",
+  "Aventura Post GmbH": "Read 2026-12-06. Privacy notice says email addresses are not passed to third parties for advertising.",
+  "ARENA Direkt GmbH": "Read 2026-12-06. Privacy notice says data is not passed on to third parties.",
+  "HCC GmbH": "Read 2026-12-06. Uses sweepstakes participants' data for its own postal advertising and says it does not hand data to partners.",
+  "VMG Vertriebs-Marketing-Gesellschaft mbH": "Read 2026-12-06. Voucher-book publisher; privacy notice says data is not passed on beyond service providers and ad tools.",
+  "Better Mail Media GmbH": "Read 2026-12-06. Pages do not say it rents or sells addresses.",
+  "Burda Direkt Services GmbH": "Read 2026-12-06. Pages read show no address rental or sale of personal data.",
+  "direct services Gütersloh GmbH (bms-campaign.de)": "Read 2026-12-06. Data management services; its pages show no address rental and no sale of personal data.",
+  "Entertainment Media GmbH": "Read 2026-12-06. Privacy page text was not available and showed no sale or sharing.",
+  "M,P,NEWMEDIA, GmbH": "Read 2026-12-06. Site returned an error, so nothing could be read.",
+  "Dealfront Group GmbH": "Read 2026-12-06. Its privacy notice states 'Dealfront verkauft Ihre Daten nicht an andere Unternehmen'; business contact data only described as collected.",
+  "Zimpel (news aktuell GmbH)": "Read 2026-12-06. Journalist database filled only with the journalists' consent; the pages do not list contact fields sold.",
+  "Implisense GmbH": "Read 2026-12-06. Pages and privacy notice do not say named contacts are provided to customers.",
+  "INFOFY GmbH": "Read 2026-12-06. Mentions leads with contact persons but its privacy notice does not say so; contact email obfuscated.",
+  "MailCom (mailcom-firmenadressen.de)": "Read 2026-12-06. Sells company addresses with 'Ansprechpartner' but gives no privacy email and no clear statement; operator not named.",
+  "Listflix (Datamego GmbH)": "Read 2026-12-06. Sells company lists with managing directors, but its privacy page does not say so and no privacy email is readable.",
+  "SolbachLeads (Solbach Datentechnologie GmbH)": "Read 2026-12-06. Page does not say named contacts are supplied; no privacy email.",
+  "Indima direct GmbH": "Read 2026-12-06. Offers 'Adressen B2C' but does not say whether it rents or sells consumer addresses; privacy notice says nothing on address trade.",
+  "Riek direkt Marketing": "Read 2026-12-06. Page contradicts itself (private addresses offered, but 'only for businesses') and gives no readable privacy email.",
+  "Walter Schmid Fundraising & Data AG": "Read 2026-12-06. Offers donor address selection but does not say it rents or sells addresses; only a general email.",
+  "Pulscom AG": "Read 2026-12-06. Named as an address partner by Legendmarketing; no pages of its own showing address trade could be found.",
+  "Prime Data AG": "Read 2026-12-06. Named as an address partner by Legendmarketing; no pages of its own showing address trade could be found.",
+  "Rocket Marketing GmbH": "Read 2026-12-06. Named as an address partner by Legendmarketing; no pages of its own showing address trade could be found.",
+  "R!Digital GmbH": "Read 2026-12-06. Named as an address partner by Legendmarketing; no pages of its own showing address trade could be found.",
+  "MS Direct AG": "Read 2026-12-06. E-commerce fulfilment and logistics; no address trade.",
+  "Directpoint (Die Schweizerische Post AG)": "Read 2026-12-06. Its page says the Post only maintains addresses and points to AZ Direct AG and KünzlerBachmann for rentals.",
+  "Schober Information Group (Schweiz) AG": "Site schober.ch refused connections on 2026-12-06, so it could not be read.",
+  "adressfit.de": "Site has a TLS certificate for another host, so it could not be read safely on 2026-12-06.",
+  "red lemon media": "Site has a TLS certificate for another host, so it could not be read safely on 2026-12-06.",
+  "Direct Scouts GmbH": "Privacy page returned 404 on 2026-12-06.",
+  "GEMINI DIRECT marketing solutions GmbH": "Privacy page looped through redirects on 2026-12-06 and could not be read.",
+  "7sections GmbH": "Privacy page returned HTTP 429 on 2026-12-06 and could not be read.",
+  "wer zu wem (wer-zu-wem.de)": "Site returned HTTP 403 on 2026-12-06 and could not be read.",
+  "ArztData": "Site returned HTTP 403 on 2026-12-06 and could not be read.",
+  "Business Monitor (business-monitor.ch)": "Site returned HTTP 403 on 2026-12-06 and could not be read.",
+  "Famads AG": "No website could be found.",
+  "Axeed AG": "Site did not resolve on 2026-12-06, so it could not be read.",
+  "Adressen Suppan": "Site did not resolve on 2026-12-06, so it could not be read.",
+  "CALOGA": "Read 2026-12-06. Named in the CNIL sanction (80,000 euros); its own site only says 'Ce site n'est plus en activite' and shows nothing to evidence.",
+  "SOLOCAL MARKETING SERVICES": "Read 2026-12-06. CNIL fined it as a buyer of broker data that it passes to advertiser clients, but no page of its own could be read (solocal.com refused the reader), so the sale is not evidenced; the parent Solocal is already looked at.",
+  "HUBSIDE.STORE": "Read 2026-12-06. CNIL fined it as a buyer of broker data for SMS and phone prospecting for its own shops; its site was not found and nothing shows it sells data.",
+  "FORIOU": "Read 2026-12-06. CNIL fined it as a buyer of broker data; no site of its own could be found, so nothing shows it sells or shares data.",
+  "Base Plus SAS": "Read 2026-12-06. A brand of IDAIA, which is already listed.",
+  "Hipto (WEEDEV SAS)": "Read 2026-12-06. A lead-generation firm, but its privacy policy says it does not sell personal data.",
+  "Pharow": "Read 2026-12-06. Decision-maker search tool; its privacy policy says it keeps no data for itself and never sells or transfers data to third parties.",
+  "Datagma": "Read 2026-12-06. B2B enrichment tool; its rights-request form says it is not a contact database and does not store the data for commercial purposes.",
+  "LiveRamp France SAS": "Read 2026-12-06. Identity resolution; its notice says no directly identifying data from its databases is given to clients, only indirectly identifying data to ad platforms.",
+  "Infopro Digital Media": "Read 2026-12-06. First-party B2B contact base used for its own campaigns; its policy says no personal information was sold and does not describe lead sales.",
+  "Sogec": "Read 2026-12-06. A promotions and cashback operator; nothing on its site or in its policy says it rents or sells files.",
+  "HelloSafe": "Read 2026-12-06. An insurance comparison site; its policy does not say data is sold or passed on as leads, and it deals with its own customers.",
+  "useArtemis": "Read 2026-12-06. An AI outreach tool; its pages do not say it sells contact data.",
+  "Infonet": "Read 2026-12-06. Its pages refused the reader (403), so nothing could be confirmed.",
+  "fichier-particuliers.com": "Read 2026-12-06. The site's certificate has expired and the reader would not load it, so nothing could be confirmed.",
+  "Euroleads": "Read 2026-12-06. No page of its own could be loaded; nothing could be confirmed.",
+  "Good Buy Media": "Read 2026-12-06. A media agency of MV Group; nothing found shows it sells personal data.",
+  "Cardata-Dataventure": "Read 2026-12-06. No site could be found, so nothing could be confirmed.",
+  "Lead Performance": "Read 2026-12-06. No site could be found, so nothing could be confirmed.",
+  "Opportunity (lead generation)": "Read 2026-12-06. No site could be identified, so nothing could be confirmed.",
+  "Acxiom France": "Read 2026-12-06. No French page of its own could be loaded; nothing could be confirmed.",
+  "Experian France (marketing services)": "Read 2026-12-06. No French marketing-data page of its own could be found or read; nothing could be confirmed.",
+  "Gamned, Numberly (1000mercis), Weborama, Temelio, Teads, Criteo, Adikteev, AdUX, Onfocus": "Read 2026-12-06. Listed under 'ads' for France in the Datenanfragen database, but cookie and ID adtech without names or emails; not read.",
+  "Legal Newsdesk Sweden AB (Lexbase)": "Read 2026-12-06. A court-news site published under a Swedish publishing licence, which exempts it from erasure.",
+  "Birthday.se": "Read 2026-12-06. Its pages turned the reader away (403), so nothing could be confirmed.",
+  "Upplysning.se (Upplysning Checknode AB)": "Read 2026-12-06. Its pages turned the reader away (403). IMY opened supervision of it in 2025 alongside Mrkoll, but its own pages could not be read.",
+  "Verifiera AB": "Read 2026-12-06. Its privacy policy says the site publishes no personal data about individuals, and it lists no address for rights requests other than customer service; it holds an utgivningsbevis.",
+  "Krimfup.se (Fuplex AB)": "Read 2026-12-06. A crime-news site under an utgivningsbevis; its privacy page gives only a postal address for rights requests and its emails are hidden, so no address could be read.",
+  "Lursoft (Latvia)": "Read 2026-12-06. Business and register data; its pages do not show what it publishes or sells about individuals, and its custom data selections are described only in terms of companies.",
+  "Firmas.lv (SIA Firmas.lv)": "Read 2026-12-06. A company-register aggregator; the persons register is behind a login and its policy says correction and erasure rights do not apply to register data.",
+  "Posti Oy (Kontakti target groups)": "Read 2026-12-06. Sells consumer target groups drawn from the population register, but its pages do not show whether names and addresses are handed over, and it gives only a request form, no address.",
+  "RegisterData AB": "Read 2026-12-06. Sells consumer address lists, but it shares its sales channel with Adressleverantören, which is already on the list, and it shows no privacy address, only info@registerdata.eu.",
+  "e-postadresser.se": "Read 2026-12-06. A joint project of Adressleverantören, which is already on the list.",
+  "Allabolag.se (UC Affärsinformation AB, Enento)": "Read 2026-12-06. Credit and company information from a credit bureau group; the pages read show no individuals' data.",
+  "Idédata Marketing AB": "Read 2026-12-06. Named as the phone-number partner of Marknadsinformation i Sverige AB, but no website of its own could be found.",
+  "Fontakt.fi": "Read 2026-12-06. The site's certificate belongs to another host (elkdata.ee), so nothing could be read.",
+  "NordicContacts": "Read 2026-12-06. Only an MCP directory listing was found; no website of its own could be read.",
+  "118.dk": "Read 2026-12-06. The server closed the connection, so nothing could be read.",
+  "Experian Denmark": "Read 2026-12-06. Its Danish site offers a business database only; nothing read shows data about private individuals.",
+  "Posten Norge": "Read 2026-12-06. Its own pages describe only the statutory address register and consent-based marketing; the claim that it sells audience profiles came from a news article, not from its site.",
+  "Yotru": "Read 2026-12-06. Prints and posts letters for customers' own recipient lists; it sells no addresses.",
+  "Kliento AS": "Read 2026-12-06. A sales CRM; it does not sell lists of individuals.",
+  "Brfregistret.se (Fastighetsregistret i Gävle AB)": "Read 2026-12-06. Sells addresses of housing cooperatives, with generic board mailboxes, not named individuals.",
+  "Rekvizitai.lt": "Read 2026-12-06. Redirects to a host the reader cannot fetch, so nothing could be confirmed.",
+  "Latvijas Pasts": "Read 2026-12-06. Its pages turned the reader away (403), so nothing could be confirmed.",
+  "Finder.fi and Telefonkatalogen.no": "Read 2026-12-06. Pages returned no readable text or refused the connection, so nothing could be confirmed.",
+  "IVXS UK Limited (ComplyAdvantage)": "Read 2026-12-06. Sanctions and politically-exposed-person screening for anti-money-laundering checks, which this tool does not cover, like credit reporting.",
+  "Refinitiv Limited (LSEG World-Check)": "Read 2026-12-06. Sanctions and politically-exposed-person screening for anti-money-laundering checks, which this tool does not cover, like credit reporting.",
+  "zeotap GmbH": "Read 2026-12-06. Its policy says it does not process information that directly identifies a person: it holds hashed emails and phone numbers matched to ad IDs and a pseudonymous ID+, which is adtech that cannot match a named person. It also lists no privacy email.",
+  "Dropcontact": "Read 2026-12-06. Its homepage says no personal information is stored or resold; it enriches the customer's own files.",
+  "Wilmington plc": "Read 2026-12-06. Its privacy policy says \"We never sell your data to third parties.\"",
+  "Cogora Group Ltd.": "Read 2026-12-06. Its policy describes sharing only with a named third party the reader opted in to and with event sponsors, and never sale or rental of its own data.",
+  "Planet49 GmbH": "Read 2026-12-06. Its data protection section says details may be transmitted by a partner but also that email addresses may not be passed to third parties for marketing; it never shows a sale of data.",
+  "SocieteInfo (Smart Data SAS)": "Read 2026-12-06. Its policy says it does not store the contact data it generates for clients and acts as their processor.",
+  "Digital Media Line": "Read 2026-12-06. A marketing agency; its pages show no sale of personal data and no privacy page.",
+  "dataXtrade GmbH": "Read 2026-12-06. Its audience profiles are built on cookies and mobile identifiers, with no way to match a named person.",
+  "AccuraData Ltd": "Read 2026-12-06. Its pages advertise B2C and B2B data, but its privacy notices could not be read as text and show no privacy address other than hello@accuradata.co.uk, so a sale of named records and a rights route were not confirmed.",
+  "UK Marketing Management Ltd": "Read 2026-12-06. Its policy says it licenses or sells professional contact data and consumer email lists, but the privacy address is masked on the page and it gives no rights form, so no route could be confirmed.",
+  "Market Location Ltd": "Read 2026-12-06. Its pages say it supplies named business contacts, but the notice text did not load and no privacy address or rights page was found.",
+  "Global Telemarketing Service BV (i-deal sites)": "Read 2026-12-06. Its pages say it shares data with data brokers, but the privacy policy behind its long key link could not be opened, so no rights route was confirmed.",
+  "Cegedim": "Read 2026-12-06. Its privacy page covers visitors to its own site only and does not describe a database of healthcare professionals it sells.",
+  "Moody's Analytics (Bureau van Dijk, Orbis)": "Read 2026-12-06. Its privacy page redirected to a product page and no statement on individuals' data could be read.",
+  "TransUnion UK (formerly Callcredit marketing)": "Read 2026-12-06. Its pages refused automated access, so nothing could be read.",
+  "Tracesmart / 192.com": "Read 2026-12-06. Their pages refused automated access, so nothing could be read; 192.com Ltd is already on the registry list.",
+  "Webmii": "Read 2026-12-06. Its homepage shows a people search engine, but no privacy page, controller or removal route could be found.",
+  "Radaris": "Read 2026-12-06. Its pages refused automated access, so nothing could be read.",
+  "Skrapp": "Read 2026-12-06. Its privacy page returned not found.",
+  "Prospeo": "Read 2026-12-06. Its privacy page loaded with no text, so nothing could be read.",
+  "Dow Jones Risk & Compliance": "Read 2026-12-06. Its pages could not be fetched, so nothing could be read."
  },
  "dead": {
   "americantresurytaxsolutions@gmail.com": "Checked 2026-11-29. Gmail answers 550 5.1.1: the account does not exist. Texas lists it for American Treasury Tax Solutions; see \"found\".",
@@ -2214,6 +3333,339 @@
    "name": "Gutenberg AG (adressen.li)",
    "checked": "2026-12-02",
    "why": "Read 2026-12-02. It publishes the Liechtenstein phone book for Telecom Liechtenstein; nothing read shows it sells or rents the listings."
+  }
+ },
+ "regions": {
+  "ca-1137": {
+   "name": "ZoomInfo Technologies, LLC",
+   "regions": [
+    "eu",
+    "switzerland",
+    "uk"
+   ],
+   "evidence": "https://www.zoominfo.com/legal/privacy-policy",
+   "checked": "2026-12-06",
+   "why": "ZoomInfo Ireland Limited (Dublin) is named as controller of personal information in its professional and business profiles and Contributory Network, with complaint routes for individuals in the EU/EEA, the UK and Switzerland and a Data Protection Officer."
+  },
+  "ca-1178": {
+   "name": "RocketReach LLC",
+   "regions": [
+    "eu",
+    "uk"
+   ],
+   "evidence": "https://rocketreach.co/privacy",
+   "checked": "2026-12-06",
+   "why": "Names VeraSafe Ireland Ltd. as EU contact and VeraSafe United Kingdom Ltd. as UK contact (data protection representatives) for a database of professionals' names, emails, phones and work history; representative-only evidence, the page does not state the data subjects' countries."
+  },
+  "ca-1052": {
+   "name": "Lusha Systems, Inc",
+   "regions": [
+    "eu",
+    "switzerland",
+    "uk"
+   ],
+   "evidence": "https://www.lusha.com/legal/privacy-policy/",
+   "checked": "2026-12-06",
+   "why": "Has an 'EEA, UK and Switzerland' section appointing Prighter Group as its EU/UK privacy representative for the business Contact data it processes; representative-only evidence, the page does not say Contacts are located in Europe."
+  },
+  "ca-1213": {
+   "name": "Cognism",
+   "regions": [
+    "eu",
+    "uk"
+   ],
+   "evidence": "https://www.cognism.com/privacy-policy",
+   "checked": "2026-12-06",
+   "why": "Cognism d.o.o. (Croatia) and Cognism Limited (England) are joint controllers, it says it stores personal data inside the EU (AWS Ireland) and sets out rights for people based in the EU/EEA/UK in its B2B contact database."
+  },
+  "ca-1088": {
+   "name": "Zenleads, Inc.",
+   "regions": [
+    "eu",
+    "switzerland",
+    "uk"
+   ],
+   "evidence": "https://www.apollo.io/privacy-policy",
+   "checked": "2026-12-06",
+   "why": "Names Lionheart Squared as EEA representative and HelloDPO as UK representative and DPO, and says 'Apollo processes personal information relating to individuals in these territories' (EEA, UK, Switzerland); it also sells its Contributor Database."
+  },
+  "ca-1072": {
+   "name": "Seamless Contacts, Inc.",
+   "regions": [
+    "eu",
+    "uk"
+   ],
+   "evidence": "https://www.seamless.ai/privacy-policy",
+   "checked": "2026-12-06",
+   "why": "Appoints IT Governance Europe Limited as EU Representative and GRCI Law Limited as UK Representative for its B2B contact database; representative-only evidence, no sentence states where the data subjects live."
+  },
+  "ca-1194": {
+   "name": "Hunter Web Services, Inc",
+   "regions": [
+    "eu",
+    "uk"
+   ],
+   "evidence": "https://hunter.io/privacy-policy",
+   "checked": "2026-12-06",
+   "why": "Names Instant EU GDPR Representative Ltd (Dublin) and GDPR Local Ltd (Brighton) as its EU and UK representatives, for an email-finder database of professional contacts; representative-only evidence."
+  },
+  "ca-1415": {
+   "name": "Snovio Inc",
+   "regions": [
+    "eu"
+   ],
+   "evidence": "https://snov.io/privacy-policy",
+   "checked": "2026-12-06",
+   "why": "States 'Snovio Inc. has appointed Privacity GmbH as its EU/EEA representative pursuant to Article 27 GDPR' and names a DPO, for its B2B contact/email database; representative-only evidence."
+  },
+  "ca-1869": {
+   "name": "Lempire SAS",
+   "regions": [
+    "eu"
+   ],
+   "evidence": "https://www.lemlist.com/legal/privacy-policy",
+   "checked": "2026-12-06",
+   "why": "Lempire SAS, registered in Paris with a named Data Protection Officer, says it 'compiles and maintains a database of professional and company profiles' on a GDPR legitimate-interest basis with data stored in the EU."
+  },
+  "ca-1210": {
+   "name": "Uplead LLC",
+   "regions": [
+    "eu",
+    "uk"
+   ],
+   "evidence": "https://www.uplead.com/privacy-policy/",
+   "checked": "2026-12-06",
+   "why": "States UpLead has appointed EDPO as its GDPR Representative in the EU and EDPO UK Ltd as its UK GDPR representative, for a B2B contact database; representative-only evidence."
+  },
+  "ca-1034": {
+   "name": "Demandbase, Inc.",
+   "regions": [
+    "eu",
+    "uk"
+   ],
+   "evidence": "https://www.demandbase.com/privacy-policy/",
+   "checked": "2026-12-06",
+   "why": "Appoints an EU Representative and a Data Protection Officer, calls itself 'a global business' and has sections for people located in the EEA, Switzerland and the UK; representative/DPO evidence for its B2B account and contact data."
+  },
+  "ca-1172": {
+   "name": "Bombora, Inc.",
+   "regions": [
+    "eu",
+    "switzerland",
+    "uk"
+   ],
+   "evidence": "https://bombora.com/privacy-policy/",
+   "checked": "2026-12-06",
+   "why": "Has an EEA/UK/Switzerland supplemental notice for individuals located there with Lionheart Squared contacts in Dublin and Hampshire, says Bombora, Inc. is the controller and that it 'operates globally'."
+  },
+  "ca-1528": {
+   "name": "Dealfront Group GmbH",
+   "regions": [
+    "eu"
+   ],
+   "evidence": "https://www.leadfeeder.com/privacy-notice/",
+   "checked": "2026-12-06",
+   "why": "Dealfront Group GmbH (Karlsruhe, Germany) with Dealfront Germany GmbH and Dealfront Finland Oy and a group DPO is controller of business-related and crawled public personal data, stored in the EU."
+  },
+  "ca-1529": {
+   "name": "Dealfront Finland Oy",
+   "regions": [
+    "eu"
+   ],
+   "evidence": "https://www.leadfeeder.com/privacy-notice/",
+   "checked": "2026-12-06",
+   "why": "Dealfront Finland Oy is a joint controller within the Dealfront group (Dealfront Group GmbH, Karlsruhe, with a group DPO) that processes business-related and crawled public personal data stored in the EU."
+  },
+  "ca-1074": {
+   "name": "HubSpot, Inc.",
+   "regions": [
+    "eu",
+    "uk"
+   ],
+   "evidence": "https://legal.hubspot.com/privacy-policy",
+   "checked": "2026-12-06",
+   "why": "HubSpot Ireland Limited is named as controller with a DPO, and HubSpot says it collects business contact and professional data into a commercial dataset it shares with customers (no regional limit stated)."
+  },
+  "ca-1192": {
+   "name": "Similarweb Ltd.",
+   "regions": [
+    "eu",
+    "uk"
+   ],
+   "evidence": "https://www.similarweb.com/corp/legal/privacy-policy/",
+   "checked": "2026-12-06",
+   "why": "Says 'Similarweb is the controller of your Personal Information, under European Union (EU) and UK data protection laws', has EU/UK rights sections, a DPO, and group companies in the UK, France and Germany."
+  },
+  "ca-1079": {
+   "name": "Crunchbase, Inc.",
+   "regions": [
+    "eu",
+    "uk"
+   ],
+   "evidence": "https://about.crunchbase.com/terms-of-service/gdpr-privacy-policy",
+   "checked": "2026-12-06",
+   "why": "Has a dedicated GDPR Privacy Notice naming DP-Dock GmbH (Hamburg) as EEA representative and DP Data Protection Services UK Ltd as UK representative 'according to Article 27 EU and UK GDPR'; Crunchbase says it is the controller of the personal data covered."
+  },
+  "ca-1423": {
+   "name": "Revelio Labs, Inc.",
+   "regions": [
+    "eu",
+    "switzerland",
+    "uk"
+   ],
+   "evidence": "https://www.reveliolabs.com/gdpr/",
+   "checked": "2026-12-06",
+   "why": "Dedicated GDPR notice for 'natural persons located in the European Economic Area, the United Kingdom and Switzerland', naming ePrivacy GmbH (Hamburg) as EU and UK representative; the notice lists business contacts, not its labour-market profile data."
+  },
+  "ca-1012": {
+   "name": "SalesIntel Research, Inc.",
+   "regions": [
+    "eu",
+    "switzerland",
+    "uk"
+   ],
+   "evidence": "https://salesintel.io/privacy-policy/",
+   "checked": "2026-12-06",
+   "why": "Says 'SalesIntel receives personal data from the EU, UK, and Switzerland' (Data Privacy Framework section) and names a DPO; B2B contact database."
+  },
+  "ca-1599": {
+   "name": "ZipStorm, Inc.",
+   "regions": [
+    "eu"
+   ],
+   "evidence": "https://seekout.com/privacy",
+   "checked": "2026-12-06",
+   "why": "Says SeekOut is controller 'for the purposes of European data protection law' and that it does not process sensitive data about 'candidates located in the EEA' and keeps a 'European database' of candidate profiles; no representative named."
+  },
+  "ca-1131": {
+   "name": "HireTeamMate, Inc.",
+   "regions": [
+    "eu",
+    "uk"
+   ],
+   "evidence": "https://hireez.com/gdpr/",
+   "checked": "2026-12-06",
+   "why": "Says hireEZ appointed a DPO, adheres to the EU-US Data Privacy Framework and UK Extension and handles personal information from EU member countries and the UK for its talent (candidate) database; no representative named."
+  },
+  "ca-1155": {
+   "name": "Meltwater News US, Inc.",
+   "regions": [
+    "eu",
+    "uk"
+   ],
+   "evidence": "https://www.meltwater.com/en/privacy-policy",
+   "checked": "2026-12-06",
+   "why": "Names Meltwater the Netherlands B.V. as its EU main establishment, Meltwater (UK) Limited as UK representative and a DPO, and has journalist, influencer (Klear) and media-monitoring databases of individuals."
+  },
+  "ca-1376": {
+   "name": "Comscore, Inc",
+   "regions": [
+    "eu",
+    "uk"
+   ],
+   "evidence": "https://www.comscore.com/About/Privacy",
+   "checked": "2026-12-06",
+   "why": "For people living in the EU, EEA or UK the data controller is Comscore B.V. (Amsterdam, with a Data Protection Officer), and it collects personal information from panel and measurement participants."
+  },
+  "ca-1084": {
+   "name": "ProspectBase UK Limited",
+   "regions": [
+    "global"
+   ],
+   "evidence": "https://www.prospectbase.com",
+   "checked": "2026-12-06",
+   "why": "Homepage advertises a '238M+ Global, verified contact database' with email, phone and address; its UK and Ireland privacy policies cover B2B contact data stored in the UK and in Ireland/EEA (ProspectBase Ireland Ltd)."
+  },
+  "ca-1085": {
+   "name": "TechTarget, Inc",
+   "regions": [
+    "eu",
+    "switzerland",
+    "uk"
+   ],
+   "evidence": "https://www.informatechtarget.com/privacy-policy/",
+   "checked": "2026-12-06",
+   "why": "States 'TechTarget receives personal data about individuals in the EU, UK and Switzerland', appoints E-Magine Medias SAS (Paris) as EU representative under Article 27, and says it may share or sell personal data with partners."
+  },
+  "ca-1086": {
+   "name": "Anteriad, LLC",
+   "regions": [
+    "eu",
+    "switzerland",
+    "uk"
+   ],
+   "evidence": "https://www.anteriad.com/privacy-policy/",
+   "checked": "2026-12-06",
+   "why": "Says it develops and maintains 'Personal Data on data subjects, households, and businesses located throughout EU Member States' (plus UK and Switzerland), with an EU DPO and a Spanish entity (BNZSA Spain, S.L. trading as Anteriad EMEA)."
+  },
+  "ca-1043": {
+   "name": "Explorium Inc.",
+   "regions": [
+    "eu",
+    "uk"
+   ],
+   "evidence": "https://www.explorium.ai/privacy-policy/",
+   "checked": "2026-12-06",
+   "why": "Appoints RF Privacy Minders Ltd (Cyprus) as EU representative under Article 27 and says it is a controller for EEA and UK individuals' personal information for its business-data platform; representative-only evidence."
+  },
+  "ca-1045": {
+   "name": "Juicebox App, Inc.",
+   "regions": [
+    "eu",
+    "uk"
+   ],
+   "evidence": "https://juicebox.ai/privacy",
+   "checked": "2026-12-06",
+   "why": "Names Osano International Compliance Services Limited (Dublin) as EU representative and Osano UK Compliance LTD as UK representative, and says it processes personal information of job candidates for its AI search database; representative-only evidence."
+  },
+  "ca-1032": {
+   "name": "Veeva Systems Inc.",
+   "regions": [
+    "eu",
+    "uk"
+   ],
+   "evidence": "https://www.veeva.com/privacy/",
+   "checked": "2026-12-06",
+   "why": "Says it collects personal information about healthcare providers for its data products on a legitimate-interest basis, with local controller representatives Veeva Systems GmbH (Frankfurt) and Veeva Systems UK Ltd and an EU Data Protection Officer."
+  },
+  "ca-1507": {
+   "name": "Dun and Bradstreet Inc.",
+   "regions": [
+    "global"
+   ],
+   "evidence": "https://www.dnb.com/utility-pages/privacy-policy.html",
+   "checked": "2026-12-06",
+   "why": "Privacy, data and AI transparency statement says its data covers 'people who represent organizations of all sizes across industries and sectors around the world'; no EU/UK representative named on the page."
+  },
+  "ca-1299": {
+   "name": "Telesign Corporation",
+   "regions": [
+    "eu",
+    "uk"
+   ],
+   "evidence": "https://www.telesign.com/privacy-notice",
+   "checked": "2026-12-06",
+   "why": "Appoints EDPO UK Ltd as UK representative under Article 27 UK GDPR, says Telesign is data controller for phone numbers it processes and derives risk scores from them, 'operates globally' and processes data in the EU and UK; no EU representative named."
+  },
+  "ca-1253": {
+   "name": "Demand Science US, LLC",
+   "regions": [
+    "eu",
+    "uk"
+   ],
+   "evidence": "https://www.demandscience.com/privacy-policy",
+   "checked": "2026-12-06",
+   "why": "Names Matheson LLP (Dublin) and Demand Science UK Limited as EU/UK representatives and says 'If you are located in the European Economic Area (EEA) or the United Kingdom (UK), we process your personal data'; B2B demand/contact data."
+  },
+  "ca-1026": {
+   "name": "Epsilon Data Management, LLC",
+   "regions": [
+    "eu",
+    "uk"
+   ],
+   "evidence": "https://legal.epsilon.com/eu/privacy-policy-services",
+   "checked": "2026-12-06",
+   "why": "Epsilon International UK Ltd is controller of EU/UK personal data, with a DPO; it says it receives 'Direct Identifiable Personal Data such as name, address, email address' from clients and third-party partners and handles postal mailing-list data (Abacus Alliance UK)."
   }
  }
 }

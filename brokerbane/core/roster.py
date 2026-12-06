@@ -4,7 +4,7 @@ import json
 import secrets
 from contextvars import ContextVar
 
-from . import addresses, errors, laws, person, records, registry, templates
+from . import addresses, errors, laws, person, records, regions, registry, templates
 
 # brokerbane: the service keeps one list for the whole instance. While it runs an operation it sets this to a function
 # that refreshes that list and returns (found, gone, where); load_brokers then takes it into this person's copy. Unset
@@ -100,8 +100,8 @@ def find_brokers(state, text='', limit=50):
     # went out has the last word for its broker.
     asked = {r['broker']: 'already asked' if went(r) else 'form sheet written, not submitted' if r.get('via') == 'form' else 'letter written, not sent'
              for r in sorted(state['requests'].values(), key=went)}
-    found = [{'name': b['name'], 'email': b.get('email', ''), 'website': b.get('website', ''), 'from': b.get('source', ''),
-              'status': 'skipped by you' if key in skipped else asked.get(key, 'not asked yet')}
+    found = [{'name': b['name'], 'email': b.get('email', ''), 'website': b.get('website', ''), 'from': b.get('source', ''), 'holds_people_in': regions.label(regions.of(key, b)[0]),
+              'status': 'skipped by you' if key in skipped else asked.get(key, 'not asked yet' if regions.relevant(state, key, b) else 'outside where you live, not written to')}
              for key, b in sorted(state['brokers'].items(), key=lambda item: item[1]['name'].lower()) if want in b['name'].lower()]
     return {'matching': len(found), 'brokers': found[:limit]}
 

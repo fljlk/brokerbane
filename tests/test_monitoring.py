@@ -69,8 +69,9 @@ def test_shorter_interval_asks_sooner(gateway, people, avery):
     (None, True, 'not_started'), ('draft', True, 'not_started'),
     ('sent', True, 'in_progress'), ('acknowledged', True, 'in_progress'), ('answered', True, 'in_progress'),
     ('form', True, 'needs_you'), ('id_wall', True, 'needs_you'), ('refused', True, 'needs_you'), ('bounced', True, 'needs_you'),
-    ('done', True, 'monitoring'), ('no_record', True, 'monitoring'),
+    ('done', True, 'monitoring'), ('no_record', True, 'completed'),
     ('done', False, 'completed'), ('no_record', False, 'completed'), ('sent', False, 'in_progress'),
+    ('not_applicable', True, 'completed'), ('not_applicable', False, 'completed'),
 ])
 def test_bucket_for_every_core_state(state, cycle_on, expected):
     assert monitoring.bucket(state, cycle_on) == expected
@@ -106,3 +107,8 @@ def test_counts_skip_platforms_and_skipped(gateway, avery):
     counts = monitoring.counts(gateway.state(avery), True)
     assert counts['not_started'] == 30 - 11
     assert sum(counts.values()) == counts['not_started']
+
+
+def test_a_broker_that_holds_nothing_is_completed_and_never_asked_again():
+    assert monitoring.next_request_at('no_record', 1_000, 1_000, True, 90) is None
+    assert monitoring.next_request_at('done', 1_000, 1_000, True, 90) == 1_000 + 90 * monitoring.DAY

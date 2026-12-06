@@ -171,7 +171,8 @@ class ReplyTests(FdbCase):
             'We searched our records using the details you gave and nothing matched.': 'no_record',
             'This mailbox does not process privacy requests. Requests are accepted only through our request page or by phone.': 'use_form',
             'To finish your request, confirm it within 24 hours using the button below, or it will be cancelled.': 'click_link',
-            'These rights apply only to residents of California. Because you live elsewhere, we will not be taking action on your request.': 'refused',
+            # Rights for Californians only: someone living elsewhere has nothing there; a person in the US gets it read as a refusal.
+            'These rights apply only to residents of California. Because you live elsewhere, we will not be taking action on your request.': 'out_of_region',
         }
         for text, kind in cases.items():
             self.assertEqual(replies.classify(text), kind, text)

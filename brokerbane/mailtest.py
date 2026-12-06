@@ -13,7 +13,8 @@ import ssl
 from collections.abc import Callable
 from typing import Any
 
-from . import mailboxes
+from . import graph, mailboxes
+from .core import context as core_context
 from .core import errors as core_errors
 from .core import inbound, outbound
 
@@ -86,6 +87,53 @@ def explain(problem: BaseException, what: str, provider: dict[str, Any] | None, 
     raise problem
 
 
+def graph_explain(problem: BaseException, what: str, provider: dict[str, Any] | None, method: str) -> dict[str, Any]:
+    """Microsoft Graph's refusals, for an Outlook.com mailbox, in plain words."""
+    links = _links(provider, method)
+    if isinstance(problem, graph.GraphError):
+        detail = str(problem)
+        if problem.code == 'MailboxNotEnabledForRESTAPI':
+            return {'ok': False, 'kind': 'graph_off', 'links': links, 'detail': detail,
+                    'message': 'Microsoft does not let apps use this mailbox through Graph. Letters can still be sent by hand from the Outbox, and replies pasted on each request.'}
+        if problem.status == 401:
+            return {'ok': False, 'kind': 'refused', 'links': links, 'detail': detail,
+                    'message': 'Microsoft refused the saved sign-in. Connect the mailbox again.'}
+        if problem.status == 403 and what == 'reading':
+            return {'ok': False, 'kind': 'no_reading', 'links': links, 'detail': detail,
+                    'message': 'Reading was not approved for this mailbox. Tick "Also let brokerbane read replies in this mailbox" and connect again.'}
+        return {'ok': False, 'kind': 'refused', 'links': links, 'detail': detail, 'message': f'Microsoft said no ({problem.code}: {problem.message[:160]}).'}
+    if isinstance(problem, core_errors.Oops):
+        return {'ok': False, 'kind': 'setup', 'message': str(problem), 'links': links}
+    return {'ok': False, 'kind': 'unreachable', 'links': [], 'detail': str(problem),
+            'message': "Microsoft Graph could not be reached. Check this computer's connection and try again."}
+
+
+def graph_check(profile: dict[str, Any], provider: dict[str, Any] | None, method: str, inbox: bool) -> dict[str, Any]:
+    """The connection test for a mailbox that goes through Microsoft Graph: who signed in (for sending), and the Inbox
+    (for reading). Nothing is sent and no message is read."""
+    steps: list[dict[str, Any]] = []
+    try:
+        outbound.check_sign_in(profile)
+        token = core_context.oauth_token() or ''
+        with graph.client() as http:
+            account = graph.me(token, http)
+            mine = account and account.lower() == str(profile.get('email') or '').lower()
+            steps.append({'what': 'sending', 'ok': True, 'account': account, 'message': f'Signed in to Microsoft as {account or "an account with no address"}. Nothing was sent.'
+                          + ('' if mine else f' Letters go out from that account, not {profile.get("email")}.')})
+            if inbox:
+                try:
+                    graph.call(http, token, 'GET', '/me/mailFolders/inbox?$select=id')
+                    steps.append({'what': 'reading', 'ok': True, 'message': 'Opened the Inbox through Microsoft Graph. Nothing was read or changed.'})
+                except (graph.GraphError, OSError) as problem:
+                    steps.append({'what': 'reading', **graph_explain(problem, 'reading', provider, method)})
+    except (graph.GraphError, OSError, core_errors.Oops) as problem:
+        steps.append({'what': 'sending', **graph_explain(problem, 'sending', provider, method)})
+    failure = next((step for step in steps if not step['ok']), None)
+    if failure:
+        return {**{k: v for k, v in failure.items() if k != 'what'}, 'steps': steps}
+    return {'ok': True, 'kind': 'ok', 'message': ' '.join(step['message'] for step in steps), 'links': [], 'steps': steps}
+
+
 def check(profile: dict[str, Any], *, provider_id: str | None, method: str, inbox: bool = False, places: dict[str, str] | None = None,
           imap_connect: Callable[..., Any] | None = None) -> dict[str, Any]:
     """Sign in, nothing more. Must run inside the person's core context (the gateway's `run`), which carries the
@@ -94,6 +142,8 @@ def check(profile: dict[str, Any], *, provider_id: str | None, method: str, inbo
     if method == 'manual':
         note = ((provider or {}).get('methods', {}).get('manual') or {}).get('note') or 'This mailbox is used by hand: there is nothing to sign in to.'
         return {'ok': False, 'kind': 'manual', 'message': note, 'links': [], 'steps': []}
+    if core_context.graph():
+        return graph_check(profile, provider, method, inbox)
     steps: list[dict[str, Any]] = []
     jobs: list[tuple[str, Callable[[], Any]]] = [('sending', lambda: outbound.smtp_check(profile))]
     if inbox:

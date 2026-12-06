@@ -114,8 +114,11 @@ def broker_stats(db: Database, now: int | None = None) -> dict[str, dict[str, An
 
 
 def broker_overview(gateway: Any, db: Database, person_id: str, *, bucket_filter: str = '', category_filter: str = '',
-                    severity_filter: str = '', compliance_filter: str = '', q: str = '', limit: int = 100, offset: int = 0) -> dict[str, Any]:
-    """Every broker for one person, with its insights and status, filtered as the Brokers screen asks."""
+                    severity_filter: str = '', compliance_filter: str = '', q: str = '', limit: int = 100, offset: int = 0,
+                    region_filter: str = '') -> dict[str, Any]:
+    """Every broker for one person, with its insights and status, filtered as the Brokers screen asks. `region_filter` is
+    "relevant" (brokers that can hold the person), "outside" (the others) or empty for every broker."""
+    from .core import laws, regions
     from .monitoring import BUCKET_LABEL, bucket, latest_requests, state_words
     from .registry_flags import flags_for
 
@@ -133,6 +136,8 @@ def broker_overview(gateway: Any, db: Database, person_id: str, *, bucket_filter
         level, reason = severity(cat, flags.get(key))
         stat = stats.get(key, {})
         where = bucket(request['state'] if request else None, person.monitoring)
+        places, places_from = regions.of(key, broker)
+        out = regions.marked_out(state, key)
         row = {
             'key': key, 'name': broker['name'], 'email': broker.get('email', ''), 'website': broker.get('website', ''),
             'source': broker.get('source', ''), 'category': cat, 'category_label': CATEGORY_LABEL[cat], 'evidence': evidence,
@@ -141,6 +146,9 @@ def broker_overview(gateway: Any, db: Database, person_id: str, *, bucket_filter
             'response_days': stat.get('response_days'), 'skipped': key in skipped,
             'bucket': where, 'bucket_label': BUCKET_LABEL[where], 'ref': request['ref'] if request else None,
             'state_words': state_words(request['state'] if request else None),
+            'regions': places, 'regions_label': regions.label(places), 'regions_from': places_from, 'regions_why': regions.FROM[places_from],
+            'relevant': regions.relevant(state, key, broker), 'included': regions.included(state, key),
+            'out_of_region': {'ref': out.get('ref'), 'at': out.get('at')} if out else None,
         }
         if want and want not in row['name'].lower():
             continue
@@ -149,8 +157,13 @@ def broker_overview(gateway: Any, db: Database, person_id: str, *, bucket_filter
                 continue
         elif bucket_filter and (row['bucket'] != bucket_filter or row['skipped']):
             continue
+        if (region_filter == 'relevant' and not row['relevant']) or (region_filter == 'outside' and row['relevant']):
+            continue
         if (category_filter and cat != category_filter) or (severity_filter and level != severity_filter) or (
                 compliance_filter and row['compliance'] != compliance_filter):
             continue
         rows.append(row)
-    return {'total': len(rows), 'rows': rows[offset:offset + max(1, min(int(limit), 500))]}
+    place = (state.get('profile') or {}).get('place')
+    return {'total': len(rows), 'rows': rows[offset:offset + max(1, min(int(limit), 500))],
+            'regions': {'place': place, 'place_label': laws.PLACES[place][0] if place in laws.PLACES else '', 'every_region': bool(regions.choices(state).get('all')),
+                        'outside': regions.outside(state)}}

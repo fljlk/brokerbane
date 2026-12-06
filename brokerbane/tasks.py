@@ -408,6 +408,9 @@ class TaskRunner:
             summary = f"{done.get('new_replies', 0)} new replies read."
             if done.get('missing_folders'):
                 summary += ' Not found in the mailbox: ' + ', '.join(done['missing_folders']) + '. Create the folder and the filter, or choose INBOX in Settings.'
+            failed = sorted({p for r in done.get('replies') or [] if (p := r.get('classifier_problem')) and not p.startswith('classifier unsure')})
+            if failed:  # the reply classifier could not help: the rules read those replies, as they would without it
+                summary += ' Reply classifier: ' + '; '.join(failed) + '. The rules read those replies.'
             self._log(run_id, summary)
             return 'succeeded', summary, done
         if kind == 'chase':

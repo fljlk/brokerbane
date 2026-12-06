@@ -2,21 +2,23 @@
 
 import smtplib
 
-from . import addresses, clock, context, errors, formcheck, inbound, laws, outbound, pages, person, records, replies, roster, storage, templates
+from . import addresses, clock, context, errors, formcheck, inbound, laws, outbound, pages, person, records, regions, replies, roster, storage, templates
 
 
 def prepare(state, limit=20, match='', forms=False, everything=False):
     """Write first letters for brokers that have an email address and no request yet. `match` keeps it to
     brokers whose name contains that text. With `forms`, it is the brokers with no email address instead."""
     profile, law = person.need_profile(state), person.law_of(state)
-    # A broker that said "done" or "nothing here" is asked again after AGAIN_DAYS: they buy the same data again. No law sets the number.
-    asked = {r['broker'] for r in state['requests'].values() if forms or r['state'] not in ('done', 'no_record') or r['sent_at'] > clock.now() - context.again_days(AGAIN_DAYS) * clock.DAY}
+    regions.sweep(state)  # a first letter never sent to a broker that cannot hold you is set aside first
+    # A broker that said "done" is asked again after AGAIN_DAYS: they buy the same data again. No law sets the number. One that
+    # said "nothing here" is finished with and not asked again.
+    asked = {r['broker'] for r in state['requests'].values() if forms or r['state'] != 'done' or r['sent_at'] > clock.now() - context.again_days(AGAIN_DAYS) * clock.DAY}
     asked |= {state['brokers'][key].get('same_as') for key in asked if key in state['brokers']} - {None}  # a letter to one copy of a company asks the company
     skipped, want, made = set(state.get('skip', [])), str(match or '').strip().lower(), []
     for key, broker in sorted(state['brokers'].items(), key=lambda item: item[1]['name'].lower()):
         if len(made) >= limit:
             break
-        if key in asked or key in skipped or want not in broker['name'].lower() or key.startswith('app-') and not want or profile['place'] not in broker.get('only', laws.PLACES) or (broker.get('email') or not addresses.form_url(broker) if forms else not broker.get('email')):
+        if key in asked or key in skipped or want not in broker['name'].lower() or key.startswith('app-') and not want or not regions.relevant(state, key, broker) or (broker.get('email') or not addresses.form_url(broker) if forms else not broker.get('email')):
             continue
         ref = records.new_ref()
         subject, body = write_letter(profile, broker, key, law, ref, forms, everything)
@@ -49,7 +51,7 @@ def redraft(state):
         broker, forms = state.get('brokers', {}).get(request['broker']), records.form_waiting(request)
         if not broker or not not_gone_out(request):
             continue
-        if profile['place'] not in broker.get('only', laws.PLACES):
+        if not regions.relevant(state, request['broker'], broker):
             if not request['sent_at']:  # never reached them: thrown away, as forget() does. One that went out keeps its record.
                 del state['requests'][ref]
             continue
@@ -166,7 +168,8 @@ SILENCE_DAYS, AGAIN_DAYS = 14, 180
 def chase(state):
     """Reminders for brokers that went quiet, and where to complain about the ones that refused twice or never answered."""
     profile, out, skipped = person.need_profile(state), {'reminders': [], 'complaints': []}, set(state.get('skip', []))
-    for request in [r for r in state['requests'].values() if r['broker'] not in skipped]:  # a broker you skip is never written to
+    # A broker you skip is never written to, and one that cannot hold you is not chased: its replies are still read.
+    for request in [r for r in state['requests'].values() if r['broker'] not in skipped and regions.relevant(state, r['broker'])]:
         broker, waiting = state['brokers'][request['broker']], request['state'] in ('sent', 'acknowledged', 'answered')
         if waiting and request['due_at'] and request['due_at'] < clock.now() and not request.get('reminded'):
             subject, body = templates.reminder_letter(profile, broker, request['law'], request)
@@ -203,6 +206,9 @@ def routine(state, limit=20, send=False, read=False):
             done['notes'].append('The broker list was not refreshed from the live registries (none could be reached); the list shipped with the tool was used.')
     except Exception as problem:  # the list you already have is still good
         done['notes'].append('The broker list was not refreshed: ' + (str(problem) or type(problem).__name__)[:120])
+    swept = regions.sweep(state)
+    if swept:
+        done['notes'].append(str(swept) + ' unsent letters to brokers that hold only people from elsewhere were set aside.')
     done['letters_written'] = len(prepare(state, limit))
     prepare_forms(state, limit)
     if read:
@@ -226,7 +232,8 @@ def routine(state, limit=20, send=False, read=False):
 
 
 STATE_WORDS = {'id_wall': 'their only form demands ID', 'form': 'they want their form filled in', 'draft': 'letter written, not sent', 'sent': 'sent, waiting', 'acknowledged': 'they said "received"', 'answered': 'you answered their excuse',
-               'answer_waiting': 'answer written, not sent', 'refused': 'refused twice', 'bounced': 'their address is dead', 'done': 'they say deleted', 'no_record': 'they hold nothing'}
+               'answer_waiting': 'answer written, not sent', 'refused': 'refused twice', 'bounced': 'their address is dead', 'done': 'they say deleted', 'no_record': 'they hold nothing',
+               'not_applicable': 'only holds people elsewhere'}
 
 
 def status(state):

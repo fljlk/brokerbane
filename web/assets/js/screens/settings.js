@@ -4,29 +4,50 @@ import { placeField } from '../placefield.js';
 import { vaultPanel } from './vault.js';
 import { attempt, button, checkbox, confirmDialog, failed, field, input, link, loading, pageHead, panel, select } from '../ui.js';
 import { modelPanel } from './model.js';
+import { classifierPanel } from './classifier.js';
 import { mailPanel } from './mailbox.js';
 import { limitsPanel } from './limits.js';
 import { inboxPanel } from './inbox.js';
 
+// Settings is split into pages, listed under Settings in the side navigation while it is open. The first three are about
+// the person being edited, the others about the whole instance.
+export const PAGES = [
+  ['profile', 'Profile', 'Who the letters are from and how often their listings are checked.', true],
+  ['mailbox', 'Mailbox', 'The mailbox letters go out from, and how many go out a day.', true],
+  ['replies', 'Replies', "Reading brokers' replies from the mailbox, so requests move on by themselves.", true],
+  ['model', 'Model', 'The language model the agent uses, the classifier that reads broker replies, and how much the agent may do without asking.', false],
+  ['household', 'Household', 'The people this instance acts for.', false],
+  ['security', 'Security', 'The vault that seals mailbox passwords and keys, the instance password and the time zone.', false],
+];
+
+export function pageFor(params) {
+  return PAGES.find(([key]) => key === params[0]) || PAGES[0];
+}
+
 export async function render(ctx) {
   const { root, base, person, store } = ctx;
-  replace(root, pageHead('Settings', `Who the letters are from, how they go out, and how much the agent may do on its own. You are editing ${person.display_name}.`), loading(6));
-  let profile; let mail; let settings;
+  const [key, label, lead, perPerson] = pageFor(ctx.params);
+  const head = () => pageHead(label, perPerson ? `${lead} You are editing ${person.display_name}.` : `${lead} This applies to everyone on this instance.`);
+  replace(root, head(), loading(4));
+  let body;
   try {
-    [{ profile }, mail, settings] = await Promise.all([api.get(`${base}/profile`), api.get(`${base}/mail`), api.get('/api/settings')]);
+    if (key === 'profile') {
+      const { profile } = await api.get(`${base}/profile`);
+      body = [profilePanel(ctx, profile, store), monitoringPanel(ctx, person)];
+    } else if (key === 'mailbox') {
+      body = [mailPanel(ctx, await api.get(`${base}/mail`)), limitsPanel(ctx)];
+    } else if (key === 'replies') {
+      body = [inboxPanel(ctx)];
+    } else if (key === 'model') {
+      const settings = await api.get('/api/settings');
+      body = [modelPanel(ctx, settings, () => render(ctx)), classifierPanel(ctx), autonomyPanel(ctx, settings)];
+    } else if (key === 'household') {
+      body = [peoplePanel(ctx)];
+    } else {
+      body = [vaultPanel(ctx), instancePanel(ctx, await api.get('/api/settings'))];
+    }
   } catch (error) { replace(root, failed(error, () => render(ctx))); return null; }
-  replace(root, pageHead('Settings', `Who the letters are from, how they go out, and how much the agent may do on its own. You are editing ${person.display_name}.`),
-    h('div', { class: 'stack' },
-      profilePanel(ctx, profile, store),
-      mailPanel(ctx, mail),
-      limitsPanel(ctx),
-      inboxPanel(ctx),
-      monitoringPanel(ctx, person),
-      modelPanel(ctx, settings, () => render(ctx)),
-      autonomyPanel(ctx, settings),
-      peoplePanel(ctx),
-      vaultPanel(ctx),
-      instancePanel(ctx, settings)));
+  replace(root, head(), h('div', { class: 'stack' }, ...body));
   return null;
 }
 

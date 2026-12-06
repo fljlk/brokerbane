@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from brokerbane.core import person, registry, roster, storage, tracker
+from brokerbane.core import person, regions, registry, roster, storage, tracker
 
 
 REGISTRY = (
@@ -43,6 +43,8 @@ class FdbCase(unittest.TestCase):
     def person(self, place='california'):
         person.set_profile(self.state, 'Avery Exampleton', 'avery@example.com', 'Sampleville', 'CA', 'USA', place)
         roster.import_registry(self.state, REGISTRY)
+        if place not in regions.US:  # the made-up registry is Californian: a test about another place's letters writes to every region
+            regions.choose(self.state, every=True)
 
     def sent_request(self, place='california'):
         self.person(place)

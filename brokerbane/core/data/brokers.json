@@ -4860,6 +4860,16 @@
    "source": "reported, with evidence",
    "website": "https://1819.is"
   },
+  "more-a-s-dialoggroup": {
+   "email": "datenschutz@as-dialoggroup.de",
+   "name": "a+s DialogGroup GmbH",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://as-dialoggroup.de"
+  },
   "more-acxiom": {
    "email": "ukconsumerservices@acxiom.com",
    "name": "Acxiom Limited",
@@ -4922,6 +4932,16 @@
    "source": "reported, with evidence",
    "website": "https://adressleverantoren.se"
   },
+  "more-adrom-media-marketing": {
+   "email": "datenschutz@adrom.net",
+   "name": "adRom Media Marketing GmbH",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://www.adrom.net"
+  },
   "more-affilyads-b-v-uk-freebies": {
    "email": "dpo@affilyads.com",
    "name": "AffilyAds B.V. (UK Freebies)",
@@ -4931,6 +4951,36 @@
    "rights_url": "",
    "source": "reported, with evidence",
    "website": "https://affilyads.com"
+  },
+  "more-agentie-leads-ro": {
+   "email": "contact@agentieleads.ro",
+   "name": "Agentie Leads RO",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://agentieleads.ro"
+  },
+  "more-altares-d-b-sales-intelligence-manageo-verif-com": {
+   "email": "",
+   "name": "ALTARES - D&B (Sales Intelligence, Manageo, Verif.com)",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "https://www.manageo.fr/infos/politique-gestion-donnees.html",
+   "source": "reported, with evidence",
+   "website": "https://www.manageo.fr/"
+  },
+  "more-altares-dun-bradstreet-belgium": {
+   "email": "dpo@altares.com",
+   "name": "Altares (Dun & Bradstreet Belgium)",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://www.altares.be"
   },
   "more-alumni-us": {
    "email": "",
@@ -4942,6 +4992,13 @@
    "rights_url": "https://alumnius.net/opt-out",
    "source": "reported, with evidence",
    "website": "https://alumnius.net"
+  },
+  "more-amazinghiring": {
+   "email": "dpo@amazinghiring.com",
+   "name": "AmazingHiring, Inc.",
+   "rights_url": "https://www.amazinghiring.com/gdpr-form/",
+   "source": "reported, with evidence",
+   "website": "https://amazinghiring.com"
   },
   "more-arnold-demmerer-partner": {
    "email": "buchholtz@arnold-demmerer.de",
@@ -5024,6 +5081,16 @@
    "source": "reported, with evidence",
    "website": "https://at.az-direct.com"
   },
+  "more-b2b-datenbank-de": {
+   "email": "datenschutz@b2b-datenbank.de",
+   "name": "B2B-Datenbank.de",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://b2b-datenbank.de"
+  },
   "more-batchdata-entree": {
    "email": "",
    "name": "BatchData (Entree, LLC)",
@@ -5055,6 +5122,16 @@
    "source": "reported, with evidence",
    "website": "https://beleader.com"
   },
+  "more-bestinfo-lukasz-siwko": {
+   "email": "",
+   "name": "BestInfo (Lukasz Siwko)",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "https://www.bestinfo.com.pl/polityka-prywatnosci/",
+   "source": "reported, with evidence",
+   "website": "https://www.bestinfo.com.pl"
+  },
   "more-bigdatacorp": {
    "email": "lgpd@bigdatacorp.com.br",
    "name": "BigDataCorp",
@@ -5064,6 +5141,23 @@
    "rights_url": "https://bigdatacorp.com.br/conheca-seus-direitos/",
    "source": "reported, with evidence",
    "website": "https://bigdatacorp.com.br"
+  },
+  "more-binary-house-coresignal": {
+   "email": "",
+   "name": "Binary House LLC (Coresignal)",
+   "rights_url": "https://coresignal.com/privacy-rights/",
+   "source": "reported, with evidence",
+   "website": "https://coresignal.com"
+  },
+  "more-bizzy-ai": {
+   "email": "legal@bizzy.org",
+   "name": "Bizzy AI BV",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "https://form.bizzy.ai/report-an-issue",
+   "source": "reported, with evidence",
+   "website": "https://bizzy.ai"
   },
   "more-blue-volt-marketing-uk-best-offers": {
    "email": "",
@@ -5085,6 +5179,23 @@
    "source": "reported, with evidence",
    "website": "https://www.bpost.be"
   },
+  "more-bright-data": {
+   "email": "privacy@brightdata.com",
+   "name": "Bright Data Ltd",
+   "rights_url": "https://brightdata.com/privacy#rights",
+   "source": "reported, with evidence",
+   "website": "https://brightdata.com"
+  },
+  "more-business-data-solutions-kg": {
+   "email": "dsb@bds-online.com",
+   "name": "Business Data Solutions GmbH & Co. KG",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://www.bds-online.com"
+  },
   "more-byndle": {
    "email": "post@byndle.no",
    "name": "Byndle",
@@ -5104,6 +5215,33 @@
    "rights_url": "https://www.caci.co.uk/data-privacy/privacy-policy/gdpr-suppression-form-address/",
    "source": "reported, with evidence",
    "website": "https://www.caci.co.uk"
+  },
+  "more-callapp-software": {
+   "email": "dpo@callapp.com",
+   "name": "CallApp Software Ltd",
+   "rights_url": "https://www.callapp.com/unlist",
+   "source": "reported, with evidence",
+   "website": "https://www.callapp.com"
+  },
+  "more-callity-sc-rosto-srl": {
+   "email": "",
+   "name": "Callity (SC ROSTO SRL)",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "https://callity.eu/protectia-datelor/",
+   "source": "reported, with evidence",
+   "website": "https://callity.eu"
+  },
+  "more-callone-sp-z-o-o": {
+   "email": "callone@serwisiod.pl",
+   "name": "Callone sp. z o.o.",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://callone.pl"
   },
   "more-canada-pages": {
    "email": "info@canadapages.com",
@@ -5126,6 +5264,27 @@
    "source": "reported, with evidence",
    "website": "https://capaneo.de"
   },
+  "more-cebus-marketing-anna-calandri": {
+   "email": "",
+   "name": "CEBUS Marketing (Anna Calandri)",
+   "only": [
+    "eu",
+    "switzerland"
+   ],
+   "rights_url": "https://cebus.net/de/contact.htm",
+   "source": "reported, with evidence",
+   "website": "https://cebus.net"
+  },
+  "more-cegedim-cegdb-reference-file-gers-sas-medexact": {
+   "email": "cnil@cegedim.fr",
+   "name": "CEGEDIM (CEGDB reference file, Gers SAS, Medexact)",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://www.cegedim.fr/"
+  },
   "more-choose-leads": {
    "email": "compliance@chooseleads.co.uk",
    "name": "Choose Leads Limited",
@@ -5146,6 +5305,16 @@
    "rights_url": "",
    "source": "reported, with evidence",
    "website": "https://cleanlist.ca"
+  },
+  "more-client-solutions-group-romania": {
+   "email": "",
+   "name": "Client Solutions Group (Romania)",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "https://www.clientsolutions.ro/en/contact-2/",
+   "source": "reported, with evidence",
+   "website": "https://www.clientsolutions.ro"
   },
   "more-companydata-com-consumer-data-b-v": {
    "email": "info@companydata.com",
@@ -5175,6 +5344,16 @@
    "rights_url": "https://contatus.net.br/remover-dados",
    "source": "reported, with evidence",
    "website": "https://contatus.net.br"
+  },
+  "more-coregistros-s-l-u": {
+   "email": "dpo@coregistros.com",
+   "name": "COREGISTROS, S.L.U.",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://www.coregistros.com"
   },
   "more-corpdata": {
    "email": "updates@corpdata.co.uk",
@@ -5227,6 +5406,16 @@
    "rights_url": "https://criminalregistry.org/remove.php",
    "source": "reported, with evidence",
    "website": "https://criminalregistry.org"
+  },
+  "more-ctt-correios-de-portugal-s-a": {
+   "email": "privacidade.cliente@ctt.pt",
+   "name": "CTT - Correios de Portugal, S.A.",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://www.ctt.pt"
   },
   "more-data-bubble-consultancy": {
    "email": "info@databubble.co.uk",
@@ -5288,6 +5477,16 @@
    "source": "reported, with evidence",
    "website": "https://dataondemand.co.uk"
   },
+  "more-data-partnership-tdp-agency": {
+   "email": "compliance@tdp.agency",
+   "name": "The Data Partnership Ltd (TDP Agency)",
+   "only": [
+    "uk"
+   ],
+   "rights_url": "https://tdp.agency/compliance/",
+   "source": "reported, with evidence",
+   "website": "https://tdp.agency"
+  },
   "more-databroker": {
    "email": "compliance@data-broker.co.uk",
    "name": "Databroker Ltd",
@@ -5308,6 +5507,16 @@
    "source": "reported, with evidence",
    "website": "https://www.datacentric.es"
   },
+  "more-dataset-s-r-o": {
+   "email": "sales@dataset.eu",
+   "name": "Dataset s.r.o.",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://www.dataset.sk"
+  },
   "more-dbs-datamarketing": {
    "email": "complianceteam@dbsdata.co.uk",
    "name": "DBS Datamarketing Ltd",
@@ -5318,6 +5527,16 @@
    "source": "reported, with evidence",
    "website": "https://dbsdata.co.uk"
   },
+  "more-debesis-sp-z-o-o": {
+   "email": "iod@debesis.pl",
+   "name": "Debesis Sp. z o.o.",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://debesis.pl"
+  },
   "more-deutsche-post-direkt": {
    "email": "datenschutz@postdirekt.de",
    "name": "Deutsche Post Direkt GmbH",
@@ -5327,6 +5546,26 @@
    "rights_url": "",
    "source": "reported, with evidence",
    "website": "https://www.postdirekt.de"
+  },
+  "more-dialoghaus-beratungsgesellschaft-f-r-dialogkommunikation-mbh": {
+   "email": "datenschutz@dialoghaus.com",
+   "name": "Dialoghaus Beratungsgesellschaft für Dialogkommunikation mbH",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://dialoghaus-adressen.de"
+  },
+  "more-direct-business-consumers-dbc-france": {
+   "email": "dpo@directbusiness.fr",
+   "name": "DIRECT BUSINESS CONSUMERS (DBC France)",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://dbcfrance.com/"
   },
   "more-direct100": {
    "email": "geral@direct100.mobi",
@@ -5357,6 +5596,16 @@
    "rights_url": "https://dbms.com.pl/iod/",
    "source": "reported, with evidence",
    "website": "https://dmsales.com"
+  },
+  "more-dolead-sas": {
+   "email": "dpo@dolead.com",
+   "name": "DOLEAD SAS",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://www.dolead.com/"
   },
   "more-dpit": {
    "email": "auskunft@dp-it.at",
@@ -5398,6 +5647,16 @@
    "source": "reported, with evidence",
    "website": "https://www.dnb.com/no/"
   },
+  "more-edictalys-optinplay": {
+   "email": "contact@edictalys.fr",
+   "name": "EDICTALYS (OptinPlay)",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://www.edictalys.com/"
+  },
   "more-ediscom-s-p-a": {
    "email": "responsabileprivacy@ediscom.com",
    "name": "Ediscom S.p.A.",
@@ -5424,6 +5683,16 @@
    "rights_url": "",
    "source": "reported, with evidence",
    "website": "https://www.indirizzi.it"
+  },
+  "more-email-management-pvt-promotional-sender": {
+   "email": "",
+   "name": "Email Management PVT Ltd (Promotional Sender)",
+   "only": [
+    "uk"
+   ],
+   "rights_url": "https://www.thepreference.center/",
+   "source": "reported, with evidence",
+   "website": "https://promotionalsender.co.uk"
   },
   "more-epsilon-international-uk-abacus": {
    "email": "nomail@epsilon.com",
@@ -5475,6 +5744,36 @@
    "source": "reported, with evidence",
    "website": "https://www.experian.co.uk"
   },
+  "more-fabian-wolf-data-services-adressbar-de": {
+   "email": "datenschutz@adressbar.de",
+   "name": "Fabian Wolf - Data Services (adressbar.de)",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://adressbar.de"
+  },
+  "more-fanl-s-r-o-overen-leady-cz": {
+   "email": "gdpr@overeneleady.cz",
+   "name": "Fanl s.r.o. (OverenéLeady.cz)",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://overeneleady.cz"
+  },
+  "more-fastighetsregistret-i-g-vle-ab-sveriges-fastighetsregister": {
+   "email": "info@sverigesfastighetsregister.se",
+   "name": "Fastighetsregistret i Gävle AB (Sveriges Fastighetsregister)",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://www.sverigesfastighetsregister.se"
+  },
   "more-findmugshots": {
    "email": "",
    "name": "FindMugshots",
@@ -5506,6 +5805,26 @@
    "source": "reported, with evidence",
    "website": "https://www.fonecta.fi"
   },
+  "more-foxbox-direct-ag": {
+   "email": "",
+   "name": "FOXBOX direct AG",
+   "only": [
+    "switzerland"
+   ],
+   "rights_url": "https://www.foxbox-direct.ch/de/impressum/datenschutz.php",
+   "source": "reported, with evidence",
+   "website": "https://www.foxbox-direct.ch"
+  },
+  "more-funnelfeedr-ab": {
+   "email": "privacy@funnelfeedr.com",
+   "name": "Funnelfeedr AB",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://funnelfeedr.com"
+  },
   "more-gb-group-gbg": {
    "email": "privacy.rights@gbg.com",
    "name": "GB Group plc (GBG)",
@@ -5526,6 +5845,16 @@
    "source": "reported, with evidence",
    "website": "https://www.geno-media-circle.de"
   },
+  "more-getya-marketing-management-fzco-datamembership-com": {
+   "email": "support@datamembership.com",
+   "name": "GetYa Marketing Management FZCO (DataMembership.com)",
+   "only": [
+    "uk"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://datamembership.com"
+  },
   "more-global-group-tda-germany": {
    "email": "",
    "name": "Global Group TDA Germany GmbH",
@@ -5536,6 +5865,26 @@
    "source": "reported, with evidence",
    "website": "https://www.global-group.de"
   },
+  "more-grupo-espa-ol-de-soluciones-digitales-integrales-de-telecomunicaciones-s-l-gesditel": {
+   "email": "",
+   "name": "Grupo Español de Soluciones Digitales Integrales de Telecomunicaciones, S.L. (GESDITEL)",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "https://gesditel.es/contacto/",
+   "source": "reported, with evidence",
+   "website": "https://gesditel.es"
+  },
+  "more-hitellead-hu-kajtor-gergo-e-v-fonix-hiteliroda": {
+   "email": "gdpr@hitellead.hu",
+   "name": "Hitellead.hu (Kajtor Gergo e.v., Fonix Hiteliroda)",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://hitellead.hu"
+  },
   "more-idaia-easyfichiers-cartegie": {
    "email": "dpo@idaia.group",
    "name": "IDAIA (EasyFichiers, Cartegie)",
@@ -5545,6 +5894,16 @@
    "rights_url": "",
    "source": "reported, with evidence",
    "website": "https://www.easyfichiers.com"
+  },
+  "more-ideabase-ideactif": {
+   "email": "dpo@ideabase.fr",
+   "name": "IDEABASE (Ideactif)",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://www.ideactif-md.com/"
   },
   "more-info": {
    "email": "service@company.info",
@@ -5566,6 +5925,56 @@
    "source": "reported, with evidence",
    "website": "https://www.informa.es"
   },
+  "more-infoservice-i-kalmar-ab": {
+   "email": "info@infoserviceab.se",
+   "name": "Infoservice i Kalmar AB",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://infoserviceab.se"
+  },
+  "more-inside-lead": {
+   "email": "service@inside-lead.com",
+   "name": "Inside Lead GmbH",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://www.inside-lead.com"
+  },
+  "more-interfon-adress-gesellschaft-f-r-adressenresearch-mbh": {
+   "email": "datenschutzbeauftragter@interfon-adress.de",
+   "name": "interfon adress Gesellschaft für AdressenResearch mbH",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://www.interfon-adress.de"
+  },
+  "more-intertec-data-solutions-prospect360": {
+   "email": "data@prospect360.co.uk",
+   "name": "Intertec Data Solutions Ltd (Prospect360)",
+   "only": [
+    "uk"
+   ],
+   "rights_url": "https://www.prospect360.co.uk/compliance/your-rights/",
+   "source": "reported, with evidence",
+   "website": "https://www.prospect360.co.uk"
+  },
+  "more-invest-lead-sp-z-o-o": {
+   "email": "iod@investlead.pl",
+   "name": "Invest Lead Sp. z o.o.",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://investlead.pl"
+  },
   "more-iper-direkte-as": {
    "email": "kildeservice@iper.no",
    "name": "Iper Direkte AS",
@@ -5575,6 +5984,16 @@
    "rights_url": "https://iper.no/en/",
    "source": "reported, with evidence",
    "website": "https://iper.no"
+  },
+  "more-iqvia-solutions-italy-s-r-l-onekey": {
+   "email": "eu.dpo@iqvia.com",
+   "name": "IQVIA Solutions Italy S.r.l. (OneKey)",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://www.iqvia.com"
   },
   "more-itl": {
    "email": "rgpd@itl.fr",
@@ -5596,6 +6015,26 @@
    "source": "reported, with evidence",
    "website": "https://ja.is"
   },
+  "more-jannausch-dialogmarketing": {
+   "email": "datenschutz@jannausch.de",
+   "name": "Jannausch Dialogmarketing GmbH",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://www.jannausch.de"
+  },
+  "more-jpz-media-jacek-zielinski": {
+   "email": "",
+   "name": "JPZ Media (Jacek Zielinski)",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "https://jpzmedia.pl/usun-dane/",
+   "source": "reported, with evidence",
+   "website": "https://jpzmedia.pl"
+  },
   "more-judyrecords": {
    "email": "removal@judyrecords.com",
    "name": "judyrecords",
@@ -5606,6 +6045,13 @@
    "rights_url": "",
    "source": "reported, with evidence",
    "website": "https://www.judyrecords.com"
+  },
+  "more-jungle-bee-n-v": {
+   "email": "dpo@junglebeegroup.com",
+   "name": "Jungle Bee N.V.",
+   "rights_url": "https://www.junglebeegroup.com/opt-out.html",
+   "source": "reported, with evidence",
+   "website": "https://www.junglebeegroup.com"
   },
   "more-justdial": {
    "email": "privacy@justdial.com",
@@ -5627,6 +6073,16 @@
    "source": "reported, with evidence",
    "website": "https://kbdirect.ch"
   },
+  "more-kaspr-sas": {
+   "email": "privacy@kaspr.io",
+   "name": "KASPR SAS",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "https://kaspr.privacy.saymine.io/kaspr",
+   "source": "reported, with evidence",
+   "website": "https://www.kaspr.io/"
+  },
   "more-la-poste": {
    "email": "",
    "name": "La Poste",
@@ -5646,6 +6102,66 @@
    "rights_url": "",
    "source": "reported, with evidence",
    "website": "https://www.leadlists.com.au"
+  },
+  "more-leadangels-zionmedia": {
+   "email": "info@zionmedia.be",
+   "name": "LeadAngels (ZionMedia BV)",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://leadangels.be"
+  },
+  "more-leadcore-properties-s-r-o": {
+   "email": "rudolf@leadyzrealit.cz",
+   "name": "LeadCore Properties s.r.o.",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://leadyzrealit.cz"
+  },
+  "more-leadify-vaclav-kolar": {
+   "email": "info@leadify.cz",
+   "name": "Leadify (Vaclav Kolar)",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://www.leadify.cz"
+  },
+  "more-leady-leady-pl": {
+   "email": "",
+   "name": "Leady (leady.pl)",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "https://leady.pl/wycofanie-zgody",
+   "source": "reported, with evidence",
+   "website": "https://leady.pl"
+  },
+  "more-legendmarketing": {
+   "email": "datenschutz@legendmarketing.ch",
+   "name": "Legendmarketing GmbH",
+   "only": [
+    "switzerland"
+   ],
+   "rights_url": "https://www.legendmarketing.ch/datenschutzerklaerung/",
+   "source": "reported, with evidence",
+   "website": "https://www.legendmarketing.ch"
+  },
+  "more-liebetrau-listservice": {
+   "email": "answers@liebetrau-listservice.de",
+   "name": "Liebetrau Listservice GmbH",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "https://www.liebetrau-listservice.de/en/hinweise-fuer-verbraucher/",
+   "source": "reported, with evidence",
+   "website": "https://www.liebetrau-listservice.de"
   },
   "more-list-factory-pty": {
    "email": "privacy@listfactory.com.au",
@@ -5708,6 +6224,16 @@
    "source": "reported, with evidence",
    "website": "https://www.activeyou.co.uk"
   },
+  "more-marketscan": {
+   "email": "",
+   "name": "Marketscan Ltd",
+   "only": [
+    "uk"
+   ],
+   "rights_url": "https://www.marketscan.co.uk/contact/",
+   "source": "reported, with evidence",
+   "website": "https://www.marketscan.co.uk"
+  },
   "more-marknadsinformation-analys-mia-ab": {
    "email": "dininfo.se@dnb.com",
    "name": "Marknadsinformation Analys MIA AB",
@@ -5717,6 +6243,16 @@
    "rights_url": "",
    "source": "reported, with evidence",
    "website": "https://www.dnb.com/sv-se/"
+  },
+  "more-marknadsinformation-i-sverige-ab-personkontakt-se": {
+   "email": "dataskyddsombud@marknadsinformation.se",
+   "name": "Marknadsinformation i Sverige AB (Personkontakt.se)",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://www.marknadsinformation.se"
   },
   "more-mdeg": {
    "email": "compliance@mdeg.co.uk",
@@ -5738,6 +6274,16 @@
    "source": "reported, with evidence",
    "website": "https://www.mediainformationsystems.de"
   },
+  "more-media-sens-martyna-wiecek": {
+   "email": "iod@mediasens.pl",
+   "name": "Media Sens (Martyna Wiecek)",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "https://mediasens.pl/usun-dane/",
+   "source": "reported, with evidence",
+   "website": "https://mediasens.pl"
+  },
   "more-mediaposte": {
    "email": "exercicedesdroits@mediaposte.fr",
    "name": "MEDIAPOSTE",
@@ -5747,6 +6293,26 @@
    "rights_url": "",
    "source": "reported, with evidence",
    "website": "https://www.mediaposte.fr"
+  },
+  "more-metrica-mediapost-hit-mail-group-bulgaria": {
+   "email": "privacy@metrica.bg",
+   "name": "Metrica Ltd (Mediapost Hit Mail group, Bulgaria)",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://metrica.bg"
+  },
+  "more-mkd-groupe": {
+   "email": "dpo@mkdgroupe.com",
+   "name": "MKD Groupe",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "https://rgpd.mkdgroupe.dev/droits/nouvelle",
+   "source": "reported, with evidence",
+   "website": "https://mkdgroupe.com/"
   },
   "more-moneyhouse-neue-z-rcher-zeitung-ag": {
    "email": "contact@moneyhouse.ch",
@@ -5779,6 +6345,13 @@
    "source": "reported, with evidence",
    "website": "https://myoffers.co.uk"
   },
+  "more-n-f-o-software-development-me": {
+   "email": "",
+   "name": "N.F.O Software Development Ltd (ME)",
+   "rights_url": "https://me.app/opt-out/",
+   "source": "reported, with evidence",
+   "website": "https://me.app"
+  },
   "more-national-cellular-directory": {
    "email": "privacy@nationalcellulardirectory.com",
    "name": "National Cellular Directory",
@@ -5790,6 +6363,23 @@
    "source": "reported, with evidence",
    "website": "https://www.nationalcellulardirectory.com"
   },
+  "more-nejleady-katerina-valkova": {
+   "email": "info@nejleady.cz",
+   "name": "Nejleady (Katerina Valkova)",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://www.nejleady.cz"
+  },
+  "more-newscore-media": {
+   "email": "",
+   "name": "Newscore Media LLC",
+   "rights_url": "https://www.thepreference.center/",
+   "source": "reported, with evidence",
+   "website": "https://www.newscoremedia.com"
+  },
   "more-nkreeger-com": {
    "email": "",
    "name": "NKReeGer.com",
@@ -5800,6 +6390,16 @@
    "rights_url": "https://nkreeger.com/page/privacy",
    "source": "reported, with evidence",
    "website": "https://nkreeger.com"
+  },
+  "more-nomination": {
+   "email": "privacy@nomination.fr",
+   "name": "NOMINATION",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://www.nomination.fr/"
   },
   "more-north-american-direct-marketing": {
    "email": "jacqueline.collymore@nadminc.com",
@@ -5843,6 +6443,16 @@
    "source": "reported, with evidence",
    "website": "https://www.optimalkommunikation.se"
   },
+  "more-pallas-communications-reklamugynokseg-kft-emailcimlista-hu": {
+   "email": "cimlista@emailcimlista.hu",
+   "name": "Pallas Communications Reklamugynokseg Kft. (EmailCimlista.hu)",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://emailcimlista.hu"
+  },
   "more-panadress-marketing-intelligence": {
    "email": "datenschutz@panadress.de",
    "name": "panadress marketing intelligence GmbH",
@@ -5873,6 +6483,16 @@
    "source": "reported, with evidence",
    "website": "https://www.peopletraceuk.com"
   },
+  "more-pinakes": {
+   "email": "dpo@pinakes.be",
+   "name": "Pinakes",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://www.pinakes.be"
+  },
   "more-pmdsc": {
    "email": "compliance@pmdsc.co.uk",
    "name": "PMDSC Ltd",
@@ -5892,6 +6512,36 @@
    "rights_url": "https://markedsdata.no/slett-mine-opplysninger/",
    "source": "reported, with evidence",
    "website": "https://markedsdata.no"
+  },
+  "more-postnord-group-ab-postnord-sverige-address-purchase": {
+   "email": "dataprotectionofficer@postnord.com",
+   "name": "PostNord Group AB (PostNord Sverige, address purchase)",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://www.postnord.se"
+  },
+  "more-premiumleads-vaclav-kolar": {
+   "email": "info@premiumleads.cz",
+   "name": "Premiumleads (Vaclav Kolar)",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://www.premiumleads.cz"
+  },
+  "more-profinder-finland": {
+   "email": "tuki@profinder.fi",
+   "name": "Profinder (Finland)",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://www.profinder.fi"
   },
   "more-propertyrec": {
    "email": "support@propertyrec.com",
@@ -5926,6 +6576,16 @@
    "source": "reported, with evidence",
    "website": "https://www.propertyrecs.com"
   },
+  "more-publiactivos-comunicaci-n-y-marketing-s-l": {
+   "email": "derechosrgpd@publiactivos.com",
+   "name": "Publiactivos Comunicación y Marketing, S.L.",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://publiactivos.com"
+  },
   "more-publicrecords-info": {
    "email": "support@publicrecords.info",
    "name": "PublicRecords.info",
@@ -5937,6 +6597,16 @@
    "source": "reported, with evidence",
    "website": "https://www.publicrecords.info"
   },
+  "more-pvj-service-s-r-o-uspesne-finance": {
+   "email": "info@uspesnefinance.cz",
+   "name": "PVJ service s.r.o. (Uspesne finance)",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://uspesnefinance.cz"
+  },
   "more-quadress": {
    "email": "datenschutz@quadress.de",
    "name": "QUADRESS GmbH",
@@ -5946,6 +6616,17 @@
    "rights_url": "https://www.quadress.de/daten-sperren.html",
    "source": "reported, with evidence",
    "website": "https://www.quadress.de"
+  },
+  "more-qubiq-digital-b-v": {
+   "email": "",
+   "name": "QubiQ Digital B.V.",
+   "only": [
+    "eu",
+    "uk"
+   ],
+   "rights_url": "https://qubiqdigitalbv.gdprlocal.com/uk",
+   "source": "reported, with evidence",
+   "website": "https://www.qubiqdigital.com"
   },
   "more-ramper-desenvolvimento-de-software-ltda": {
    "email": "privacidade@ramper.com.br",
@@ -5966,6 +6647,16 @@
    "rights_url": "",
    "source": "reported, with evidence",
    "website": "https://rbinformationservices.de"
+  },
+  "more-realmaps-s-r-l": {
+   "email": "info@realmaps.it",
+   "name": "RealMaps S.r.l.",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://realmaps.it"
   },
   "more-recentlybooked-com": {
    "email": "info@recentlybooked.com",
@@ -6010,6 +6701,16 @@
    "source": "reported, with evidence",
    "website": "https://www.reversecanada.com"
   },
+  "more-rexago-information": {
+   "email": "",
+   "name": "REXAGO Information GmbH",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "https://www.rexago.com/de/datenschutz/",
+   "source": "reported, with evidence",
+   "website": "https://www.rexago.com"
+  },
   "more-sagacity-solutions-my-data-choices": {
    "email": "",
    "name": "Sagacity Solutions Limited (My Data Choices)",
@@ -6019,6 +6720,16 @@
    "rights_url": "https://www.mydatachoices.co.uk/Suppress",
    "source": "reported, with evidence",
    "website": "https://www.mydatachoices.co.uk"
+  },
+  "more-sales-led-oy-nordic-lead-database-clevenio": {
+   "email": "aleksi@clevenio.com",
+   "name": "Sales Led Oy (Nordic Lead Database, Clevenio)",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://nordicleaddatabase.com"
   },
   "more-saz-services-ag": {
    "email": "datenschutz.ch@saz.com",
@@ -6071,6 +6782,13 @@
    "source": "reported, with evidence",
    "website": "https://selekt.no"
   },
+  "more-signalhire-sp-z-o-o": {
+   "email": "",
+   "name": "SignalHire Sp. z o. o.",
+   "rights_url": "https://www.signalhire.com/opt-out",
+   "source": "reported, with evidence",
+   "website": "https://www.signalhire.com"
+  },
   "more-simunix-ukphonebook-com": {
    "email": "",
    "name": "Simunix Limited (ukphonebook.com)",
@@ -6080,6 +6798,26 @@
    "rights_url": "https://www.ukphonebook.com/remove-me",
    "source": "reported, with evidence",
    "website": "https://www.ukphonebook.com"
+  },
+  "more-sls-data": {
+   "email": "",
+   "name": "SLS Data",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "https://www.sls-data.io/politique-de-confidentialite",
+   "source": "reported, with evidence",
+   "website": "https://www.sls-data.io/"
+  },
+  "more-smart-data-societeinfo": {
+   "email": "dpo@societeinfo.com",
+   "name": "SMART DATA (SocieteInfo)",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "https://share.hsforms.com/14hYSqekRQqe-1i2O8ghf6Abmpir",
+   "source": "reported, with evidence",
+   "website": "https://societeinfo.com/"
   },
   "more-smrtr": {
    "email": "",
@@ -6101,6 +6839,33 @@
    "source": "reported, with evidence",
    "website": "https://comprarbasesdedatos.com"
   },
+  "more-solvari-solvari-b-v": {
+   "email": "privacy@solvari.com",
+   "name": "Solvari (Solvari B.V.)",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://www.solvari.be"
+  },
+  "more-spokesly-datacaptive": {
+   "email": "",
+   "name": "Spokesly Inc. (DataCaptive)",
+   "rights_url": "https://www.datacaptive.com/unsubscribe/#opt-out",
+   "source": "reported, with evidence",
+   "website": "https://www.datacaptive.com"
+  },
+  "more-stellar-heaventech-sa": {
+   "email": "andre.kilz@stellar.io",
+   "name": "Stellar (HeavenTech SA)",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://stellar.io"
+  },
   "more-sterreichische-post-ag": {
    "email": "team-datenschutz@post.at",
    "name": "Österreichische Post AG",
@@ -6111,6 +6876,16 @@
    "source": "reported, with evidence",
    "website": "https://www.post.at"
   },
+  "more-sweepstake-management-s-r-o": {
+   "email": "info@sweepstake.cz",
+   "name": "Sweepstake Management s.r.o.",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://www.sweepstake.cz"
+  },
   "more-swisscom-directories-ag-localsearch": {
    "email": "dataprivacy@localsearch.ch",
    "name": "Swisscom Directories AG (localsearch)",
@@ -6120,6 +6895,26 @@
    "rights_url": "https://www.localsearch.ch/en/your-listing/",
    "source": "reported, with evidence",
    "website": "https://www.localsearch.ch"
+  },
+  "more-tagadamedia": {
+   "email": "dpo@tagadamedia.com",
+   "name": "TAGADAMEDIA",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://www.tagadamedia.com/"
+  },
+  "more-target-media-skorzewo-near-poznan": {
+   "email": "bazy@target-media.pl",
+   "name": "TARGET MEDIA (Skorzewo near Poznan)",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "https://target-media24.pl/kontakt/",
+   "source": "reported, with evidence",
+   "website": "https://target-media24.pl"
   },
   "more-teikoku-databank-tdb": {
    "email": "privacy@mail.tdb.co.jp",
@@ -6137,6 +6932,26 @@
    "rights_url": "https://submit-irm.trustarc.com/services/validation/short/d9f1fb99/?brandId=9cbf55ca-6676-48dc-8e9f-ff1f056f80a5",
    "source": "reported, with evidence",
    "website": "https://www.thetradedesk.com"
+  },
+  "more-trebbau-direct-media": {
+   "email": "",
+   "name": "Trebbau direct media GmbH",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "https://www.trebbau.com/datenschutz/",
+   "source": "reported, with evidence",
+   "website": "https://www.trebbau.com"
+  },
+  "more-trends-business-information-roularta-media-group": {
+   "email": "privacy@roularta.be",
+   "name": "Trends Business Information (Roularta Media Group)",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://www.roularta.com"
   },
   "more-truecaller-india": {
    "email": "rgo.india@truecaller.com",
@@ -6157,6 +6972,83 @@
    "rights_url": "",
    "source": "reported, with evidence",
    "website": "https://www.twentyci.co.uk"
+  },
+  "more-unleadmited-s-r-l": {
+   "email": "dpo@unleadmitedsrl.com",
+   "name": "Unleadmited S.r.l.",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://www.vinciadesso.com"
+  },
+  "more-vainu-software-oy": {
+   "email": "privacy@vainu.io",
+   "name": "Vainu Software Oy",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://www.vainu.com"
+  },
+  "more-vitalox-informationssysteme": {
+   "email": "datenschutz@vitalox.de",
+   "name": "vitalox Informationssysteme GmbH",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://www.vitalox.de"
+  },
+  "more-vsg-direktwerbung": {
+   "email": "office@vsgdirekt.at",
+   "name": "VSG Direktwerbung GmbH",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://www.vsgdirekt.at"
+  },
+  "more-web-clubs-digital": {
+   "email": "dpo@web-clubs.co.uk",
+   "name": "Web-Clubs Digital Ltd",
+   "only": [
+    "uk"
+   ],
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://www.web-clubs.co.uk"
+  },
+  "more-webrivage": {
+   "email": "dpo@webrivage.com",
+   "name": "WEBRIVAGE",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "https://webrivage.com/protection-des-donnees/",
+   "source": "reported, with evidence",
+   "website": "https://webrivage.com/"
+  },
+  "more-webvalid": {
+   "email": "",
+   "name": "webvalid GmbH",
+   "only": [
+    "eu"
+   ],
+   "rights_url": "https://webvalid.de/datenschutz",
+   "source": "reported, with evidence",
+   "website": "https://www.webvalid.de"
+  },
+  "more-wrm-media": {
+   "email": "info@wrm-media.com",
+   "name": "WRM Media Ltd",
+   "rights_url": "",
+   "source": "reported, with evidence",
+   "website": "https://www.wrm-media.com"
   },
   "more-yasni": {
    "email": "datenschutz@yasni.de",

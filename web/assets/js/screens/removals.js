@@ -71,8 +71,33 @@ function trailEntry(event) {
 const STATE_WORDS = {
   id_wall: 'their only form demands ID', form: 'they want their form filled in', draft: 'letter written, not sent', sent: 'sent, waiting',
   acknowledged: 'they said "received"', answered: 'you answered their excuse', refused: 'refused twice', bounced: 'their address is dead',
-  done: 'they say deleted', no_record: 'they hold nothing',
+  done: 'they say deleted', no_record: 'they hold nothing', not_applicable: 'only holds people elsewhere',
 };
+
+// A broker's reply as it arrived. The mail runs in a sandboxed frame: no script, nothing fetched from the internet,
+// links open in a new tab. Its links are also listed, since a broker often wants one clicked (a form, a confirmation).
+function repliesPanel(base, ref, mails) {
+  const view = h('div', { class: 'stack-s', 'aria-live': 'polite' });
+  const open = async (mail, trigger) => {
+    replace(view, loading(4));
+    let m;
+    try { m = await api.get(`${base}/requests/${encodeURIComponent(ref)}/mails/${encodeURIComponent(mail.id)}`); } catch (error) { replace(view, failed(error, () => open(mail, trigger))); return; }
+    const frame = h('iframe', { class: 'mail-frame', title: `Reply from ${m.from}`, sandbox: 'allow-popups allow-popups-to-escape-sandbox', referrerpolicy: 'no-referrer' });
+    frame.srcdoc = m.page;
+    replace(view,
+      dl([['From', m.from], ['Subject', m.subject], m.date ? ['Received', measured(moment(m.date))] : null]),
+      m.links.length ? h('details', { class: 'mail-links', open: m.links.length <= 6 },
+        h('summary', null, `Links in this mail (${m.links.length})`),
+        h('ul', { class: 'plain-list' }, m.links.map((url) => h('li', null, link(url, url, { external: true }))))) : null,
+      frame);
+  };
+  const list = h('ul', { class: 'plain-list' }, mails.map((mail) => h('li', { class: 'letter-actions' },
+    h('span', null, mail.date ? measured(day(mail.date)) : '', ' ', mail.from), h('span', { class: 'muted' }, mail.subject),
+    button('Read it', (event) => open(mail, event.currentTarget), { kind: 'secondary', small: true }))));
+  if (mails.length === 1) open(mails[0]);
+  return panel(mails.length === 1 ? 'Their reply' : `Their replies (${mails.length})`, h('div', { class: 'stack-s' }, mails.length > 1 ? list : null, view),
+    { lead: true });
+}
 
 async function detail(ctx, ref) {
   const { root, base, personId } = ctx;
@@ -108,7 +133,8 @@ async function detail(ctx, ref) {
           ['Sent', r.sent_at ? measured(day(r.sent_at)) : 'not yet'], ['Deadline', r.due_at ? measured(day(r.due_at), r.overdue ? 'measured--bad' : '') : ''],
           r.next_request_at ? ['Asked again', measured(day(r.next_request_at), 'measured--cool')] : null,
         ]))),
-      r.sent_at ? panel('A reply came in', replyForm, { lead: true }) : null,
+      r.mails && r.mails.length ? repliesPanel(base, ref, r.mails) : null,
+      r.sent_at ? panel(r.mails && r.mails.length ? 'Another reply came in' : 'A reply came in', replyForm, { lead: !(r.mails && r.mails.length) }) : null,
       r.waiting.length ? panel('Waiting to be sent', h('div', { class: 'stack-s' }, r.waiting.map((item) => h('div', { class: 'letter-actions' },
         h('span', null, item.kind), link('Open in my mail app', item.mailto, { kind: 'secondary' }), copyButton('Copy letter', item.body)))),
       { actions: link('Outbox', `#/p/${personId}/outbox`) }) : null,

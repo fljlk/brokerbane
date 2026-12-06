@@ -256,7 +256,7 @@ class BrokerListTests(FdbCase):
 
     def test_everything_waiting_goes_to_the_address_the_list_has_when_it_goes(self):
         """Issue 35: 5x5's registered address stopped taking mail. Once it is marked dead, nothing more goes there."""
-        person.set_profile(self.state, 'Avery Exampleton', 'avery@example.org', '', '', '', 'other')
+        person.set_profile(self.state, 'Avery Exampleton', 'avery@example.org', '', '', '', 'us_other')
         two = {'ca-1': {'name': 'One Listed LLC', 'email': 'gone@one.example.com'}, 'or-1': {'name': 'One', 'email': 'privacy@one.example.com', 'same_as': 'ca-1'},
                'ca-2': {'name': 'Two Listed LLC', 'email': 'gone@two.example.com'}, 'or-2': {'name': 'Two', 'email': 'privacy@two.example.com', 'same_as': 'ca-2'}}
         roster.take(self.state, registry.usable(two))
@@ -271,7 +271,7 @@ class BrokerListTests(FdbCase):
 
     def test_a_letter_waiting_for_a_company_now_reached_only_by_its_page_becomes_its_form_sheet(self):
         """Connatix answered that it holds cookie IDs only and cannot match a named person; its page is the way in."""
-        person.set_profile(self.state, 'Avery Exampleton', 'avery@example.org', '', '', '', 'other')
+        person.set_profile(self.state, 'Avery Exampleton', 'avery@example.org', '', '', '', 'us_other')
         listed = {'ca-1': {'name': 'Cookie Only LLC', 'email': 'privacy@cookie.example.com', 'website': 'www.other.example.com', 'rights_url': 'www.other.example.com;'},
                   'ca-2': {'name': 'Ordinary Broker LLC', 'email': 'privacy@ordinary.example.com', 'website': '', 'rights_url': ''}}
         roster.take(self.state, registry.usable(listed))

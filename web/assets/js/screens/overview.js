@@ -8,7 +8,7 @@ const MEANING = {
   in_progress: 'Asked; the legal clock is running.',
   needs_you: 'A form, an ID wall, a refusal or a dead address.',
   monitoring: 'They say deleted; asked again on a cycle.',
-  completed: 'They say deleted; the cycle is off.',
+  completed: 'They hold nothing on you, say deleted with the cycle off, or hold only people elsewhere.',
 };
 
 export async function render(ctx) {
@@ -35,7 +35,7 @@ function view(ctx, data, load) {
   if (!data.profile) {
     parts.push(panel('Tell brokerbane who you are', h('div', { class: 'stack-s' },
       h('p', null, 'Letters go out in your name, so they need your full legal name, an email address and where you live. Nothing else: never a street address, a birthday or an ID.'),
-      h('div', { class: 'row' }, link('Fill in the form', `#/p/${personId}/settings`, { kind: 'primary' }), link('Ask the agent instead', `#/p/${personId}/agent`, { kind: 'secondary' }))),
+      h('div', { class: 'row' }, link('Fill in the form', `#/p/${personId}/settings/profile`, { kind: 'primary' }), link('Ask the agent instead', `#/p/${personId}/agent`, { kind: 'secondary' }))),
     { lead: true }));
     return parts;
   }
@@ -47,6 +47,10 @@ function view(ctx, data, load) {
     h('span', { class: 'reading__value' }, String(data.buckets[b.key] ?? 0)),
     h('span', { class: 'reading__note' }, MEANING[b.key])));
   parts.push(h('section', { class: 'ledger', 'aria-label': 'Brokers by status' }, cells));
+  if (data.outside_region) {
+    parts.push(h('p', { class: 'muted' }, `${plural(data.outside_region, 'broker holds', 'brokers hold')} only people from elsewhere, so ${data.outside_region === 1 ? 'it is' : 'they are'} not written to or chased. `,
+      link('See them on the Brokers screen', `#/p/${personId}/brokers?region=outside`)));
+  }
 
   const status = data.status;
   const alerts = data.pace.alerts;

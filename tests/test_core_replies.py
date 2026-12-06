@@ -66,6 +66,7 @@ SAMPLES = {
     'received': ('We have received your request and will respond within 45 days.', 'acknowledged'),
     'bounced': ('Delivery has failed to these recipients: privacy@broker4.example.com. User unknown.', 'form'),
     'moved': ('This mailbox is no longer monitored. Please send your request to privacy-team@broker4.example.com instead.', 'draft'),
+    'out_of_region': ('We only maintain information about U.S. residents, so we hold no data about you.', 'not_applicable'),
     'unclear': ('See attached.', 'sent'),
 }
 
@@ -78,7 +79,8 @@ def test_every_meaning_has_a_sample():
 
 @pytest.mark.parametrize('kind', sorted(SAMPLES))
 def test_reply_is_classified(gateway, avery, kind):
-    set_up_person(gateway, avery)
+    # "US residents only" means something only to a person living outside the US
+    set_up_person(gateway, avery, dict(PROFILE, city='Lyon', region='', country='France', place='eu') if kind == 'out_of_region' else None)
     ref = sent_letter(gateway, avery)
     text, state = SAMPLES[kind]
     result = reply(gateway, avery, ref, 'Re: your request [' + ref + ']\n\n' + text)

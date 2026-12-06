@@ -200,6 +200,36 @@ def test_brokers_api_filters(signed_in, services):
     assert signed_in.get(f'/api/p/{person}/brokers?bucket=skipped').json()['total'] == 0
 
 
+def test_brokers_by_region_and_the_choice_to_include(signed_in, services):
+    # A person in France, and a made-up registry that is Californian: none of it can hold them until they say so.
+    person = pid(services)
+    services.gateway.call_tool(person, 'fdb_setup', dict(PROFILE, city='Lyon', region='', country='France', place='eu'))
+
+    def load():
+        with storage.one_at_a_time():
+            state = storage.load()
+            roster.import_registry(state, REGISTRY)
+            storage.save(state)
+    services.gateway.run(person, load)
+    assert signed_in.get(f'/api/p/{person}/brokers?region=relevant').json()['total'] == 0
+    outside = signed_in.get(f'/api/p/{person}/brokers?region=outside&limit=500').json()
+    assert outside['total'] == 30 and outside['regions'] == {'place': 'eu', 'place_label': 'European Union, Norway, Iceland or Liechtenstein', 'every_region': False, 'outside': 30}
+    row = next(r for r in outside['rows'] if r['name'] == 'Example Broker 1')
+    assert (row['regions_label'], row['regions_from'], row['relevant'], row['included']) == ('US', 'registry', False, False)
+    overview = signed_in.get(f'/api/p/{person}/overview').json()
+    assert overview['outside_region'] == 30 and overview['buckets']['not_started'] == 0
+    included = signed_in.post(f'/api/p/{person}/brokers/regions', json={'key': row['key'], 'include': True}, headers=H).json()
+    assert included['outside_region'] == 29 and included['broker'] == 'Example Broker 1'
+    relevant = signed_in.get(f'/api/p/{person}/brokers?region=relevant').json()
+    assert [r['name'] for r in relevant['rows']] == ['Example Broker 1'] and relevant['rows'][0]['included']
+    assert signed_in.get(f'/api/p/{person}/overview').json()['buckets']['not_started'] == 1
+    signed_in.post(f'/api/p/{person}/brokers/regions', json={'every': True}, headers=H)
+    assert signed_in.get(f'/api/p/{person}/brokers?region=relevant').json()['total'] == 30
+    assert signed_in.get(f'/api/p/{person}/brokers').json()['total'] == 30, 'no region filter lists every broker'
+    assert signed_in.post(f'/api/p/{person}/brokers/regions', json={'key': 'ca-nope', 'include': True}, headers=H).status_code == 404
+    assert signed_in.post(f'/api/p/{person}/brokers/regions', json={}, headers=H).status_code == 400
+
+
 def test_custom_removal_api(signed_in, services):
     person = load_registry(services)
 

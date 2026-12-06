@@ -114,7 +114,7 @@ function personId(parts) {
   return parts[0] === 'p' && known.includes(parts[1]) ? parts[1] : known[0];
 }
 
-function shell(current, screen) {
+function shell(current, screen, sub = null) {
   const person = store.instance.people.find((p) => p.id === current);
   const pending = person.pending_approvals;
   const switcher = h('select', { class: 'input switcher__select', 'aria-label': 'Person' },
@@ -123,9 +123,13 @@ function shell(current, screen) {
   const menu = h('button', { type: 'button', class: 'btn btn--secondary menu-toggle', 'aria-expanded': 'false', 'aria-controls': 'nav' }, 'Menu');
   const nav = h('nav', { class: 'nav', id: 'nav', 'aria-label': 'Main' },
     h('ul', null, SCREENS.map(([key, label]) => h('li', null,
-      h('a', { href: `#/p/${current}/${key}`, class: 'nav__link', 'aria-current': key === screen ? 'page' : null },
+      h('a', { href: `#/p/${current}/${key}`, class: 'nav__link', 'aria-current': key === screen && !(key === 'settings' && sub) ? 'page' : null },
         h('span', null, label),
-        key === 'agent' && pending ? h('span', { class: 'badge', 'aria-label': `${pending} waiting for your approval` }, String(pending)) : null)))));
+        key === 'agent' && pending ? h('span', { class: 'badge', 'aria-label': `${pending} waiting for your approval` }, String(pending)) : null),
+      // while Settings is open, its pages are listed under it
+      key === 'settings' && screen === 'settings' ? h('ul', { class: 'nav__sub', 'aria-label': 'Settings pages' }, settings.PAGES.map(([page, pageLabel], i) => h('li', null,
+        i === 3 ? h('span', { class: 'nav__group' }, 'Whole instance') : null,
+        h('a', { href: `#/p/${current}/settings/${page}`, class: 'nav__link nav__link--sub', 'aria-current': page === sub ? 'page' : null }, pageLabel)))) : null))));
   menu.addEventListener('click', () => {
     const open = app.classList.toggle('nav-open');
     menu.setAttribute('aria-expanded', String(open));
@@ -150,8 +154,9 @@ async function route() {
   const current = personId(parts);
   const screen = SCREENS.some(([key]) => key === parts[2]) ? parts[2] : 'overview';
   const entry = SCREENS.find(([key]) => key === screen);
-  const { main, person } = shell(current, screen);
-  document.title = `${entry[1]} | ${person.display_name} | brokerbane`;
+  const sub = screen === 'settings' ? settings.pageFor(parts.slice(3))[0] : null;
+  const { main, person } = shell(current, screen, sub);
+  document.title = `${sub ? settings.pageFor(parts.slice(3))[1] + ' | Settings' : entry[1]} | ${person.display_name} | brokerbane`;
   const ctx = {
     root: main, person, personId: current, params: parts.slice(3), query, store, navigate, setQuery,
     refreshInstance: async () => { await refreshInstance(); },

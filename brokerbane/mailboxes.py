@@ -325,7 +325,7 @@ class Credentials:
         handed over as getters, so the vault is opened only when something signs in, and Microsoft's access token is
         fetched (and renewed) only then too: listing requests never wait on a network call."""
         if method == 'oauth_microsoft':
-            return {'oauth_token': lambda: self.microsoft.access_token_or_none(person_id)}
+            return {'oauth_token': lambda: self.microsoft.access_token_or_none(person_id), 'graph': True}
         if method in ('bridge', 'token'):
             extra: dict[str, Any] = {'password': lambda: self.secret(person_id, method)}
             return {**extra, 'pinned': True, 'tls_pin': self.pin(person_id)} if method == 'bridge' else extra

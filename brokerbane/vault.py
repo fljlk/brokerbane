@@ -103,11 +103,12 @@ def person_entry(name: str, person_id: str) -> bool:
 
 class SecretStore:
     def __init__(self, path: Path, env_smtp_password: str | None = None, env_llm_key: str | None = None, *,
-                 clock: Callable[[], float] = time.monotonic):
+                 clock: Callable[[], float] = time.monotonic, env_classifier_key: str | None = None):
         self.path = Path(path)
         self._lock = threading.RLock()
         self._env_smtp = env_smtp_password
         self._env_llm = env_llm_key
+        self._env_classifier = env_classifier_key
         self._first_person: str | None = None
         self._key: bytearray | None = None
         self._clock = clock
@@ -117,7 +118,8 @@ class SecretStore:
 
     @classmethod
     def from_env(cls, path: Path) -> SecretStore:
-        return cls(path, os.environ.get('FDB_SMTP_PASS') or None, os.environ.get('BROKERBANE_LLM_API_KEY') or None)
+        return cls(path, os.environ.get('FDB_SMTP_PASS') or None, os.environ.get('BROKERBANE_LLM_API_KEY') or None,
+                   env_classifier_key=os.environ.get('BROKERBANE_CLASSIFIER_API_KEY') or None)
 
     def set_first_person(self, person_id: str | None) -> None:
         """FDB_SMTP_PASS from the environment belongs to the first person only: each person sends from their own mailbox."""
@@ -356,6 +358,15 @@ class SecretStore:
     def set_llm_api_key(self, value: str | None) -> None:
         self.set('llm_api_key', value)
 
+    def classifier_api_key(self) -> str | None:
+        return self._env_classifier or self.get('classifier_api_key')
+
+    def classifier_key_source(self) -> str | None:
+        return 'environment' if self._env_classifier else 'stored' if self.has('classifier_api_key') else None
+
+    def set_classifier_api_key(self, value: str | None) -> None:
+        self.set('classifier_api_key', value)
+
     def smtp_password(self, person_id: str) -> str | None:
         if self._env_smtp and person_id == self._first_person:
             return self._env_smtp
@@ -380,6 +391,8 @@ class SecretStore:
             found.append({'name': 'Mailbox password of the first person', 'variable': 'FDB_SMTP_PASS'})
         if self._env_llm:
             found.append({'name': 'Model API key', 'variable': 'BROKERBANE_LLM_API_KEY'})
+        if self._env_classifier:
+            found.append({'name': 'Reply classifier API key', 'variable': 'BROKERBANE_CLASSIFIER_API_KEY'})
         return found
 
     def status(self) -> dict[str, Any]:
@@ -413,7 +426,7 @@ class SecretStore:
     # redaction
     def known_values(self) -> list[str]:
         """Every string the store holds (nested values included) and the environment secrets, longest first."""
-        values: list[str | None] = [self._env_smtp, self._env_llm]
+        values: list[str | None] = [self._env_smtp, self._env_llm, self._env_classifier]
         with self._lock:
             data = self._read()
             if self._key is not None and self._is_v2(data):

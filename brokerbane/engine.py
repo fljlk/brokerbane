@@ -13,10 +13,10 @@ from typing import Any, TypeVar
 
 import anyio
 
-from . import inbox, mailboxes, oauth
+from . import inbox, mailboxes, mailview, oauth
 from .core import context as core_context
 from .core import errors as core_errors
-from .core import laws, mcp_server, pages, person, records, roster, storage, tracker
+from .core import inbound, laws, mcp_server, pages, person, records, regions, roster, storage, tracker
 from .db import Database
 from .errors import Problem
 from .journal import Journal
@@ -43,6 +43,7 @@ class EngineGateway:
         self.mail_auth = mail_auth or oauth.MicrosoftAuth(db, vault)  # Microsoft sign-in for Outlook.com
         self.mail_creds = mailboxes.Credentials(db, vault, self.mail_auth)  # the credential each sign-in method signs in with
         self.pacing = Pacing(db, self)  # the sending limits of each person's mailbox
+        self.classifier: Callable[[], Any] | None = None  # makes the reply classifier hook for one operation (services.py)
 
     # running operations
     def _lock(self, person_id: str) -> threading.Lock:
@@ -96,7 +97,7 @@ class EngineGateway:
         if forward:
             extra = {'password': lambda: self.vault.get(inbox.FORWARD_KEY + person_id), 'oauth_token': None, 'provider': forward['provider'], 'method': 'app_password',
                      'imap_host': forward['imap_host'], 'imap_port': forward['imap_port'], 'imap_security': forward['imap_security'], 'smtp_host': None,
-                     'smtp_port': None, 'smtp_user': None, 'smtp_ssl': False, 'pinned': False, 'tls_pin': None, 'read_as': forward['address']}
+                     'smtp_port': None, 'smtp_user': None, 'smtp_ssl': False, 'pinned': False, 'tls_pin': None, 'read_as': forward['address'], 'graph': False}
         return core_context.Context(
             home=self.people.engine_home(person_id),
             mail=core_context.Mail(**{
@@ -107,6 +108,7 @@ class EngineGateway:
                 'smtp_ssl': bool(mail.get('smtp_ssl')), 'imap_host': mail.get('imap_host') or None,
                 'folders': tuple(tracking['folders']), 'reply_plus': tracking['plus'], **extra}),
             again_days=again_days(found.monitoring, found.reinterval_days),
+            classifier=self.classifier() if self.classifier else None,
         )
 
     def run(self, person_id: str, fn: Callable[[], T], *, record: bool = True, reading: bool = False) -> T:
@@ -162,6 +164,16 @@ class EngineGateway:
     # read-only views
     def state(self, person_id: str) -> dict[str, Any]:
         return self.run(person_id, storage.load, record=False)
+
+    def mail(self, person_id: str, ref: str, ident: str) -> dict[str, Any]:
+        """A reply kept for this request, made safe to show (mailview)."""
+        request = self.state(person_id)['requests'].get(ref)
+        if request is None or ident not in request.get('mails', []):
+            raise Problem('No such reply for this request.', status=404)
+        raw = self.run(person_id, lambda: inbound.kept_mail(ident), record=False)
+        if raw is None:
+            raise Problem('That reply is no longer kept.', status=404)
+        return {'id': ident, **mailview.render(raw)}
 
     def profile(self, person_id: str) -> dict[str, Any] | None:
         return self.state(person_id).get('profile')
@@ -230,6 +242,8 @@ class EngineGateway:
             'log': request.get('log', []), 'waiting': [self._outbox_item(item) for item in waiting],
             'form_url': (state['brokers'].get(request['broker']) or {}).get('rights_url') if records.form_waiting(request) else None,
             'trail': self.journal.events(person_id=person_id, ref=ref),
+            'mails': self.run(person_id, lambda: [{'id': ident, **mailview.summary(raw)} for ident in request.get('mails', [])
+                                                  if (raw := inbound.kept_mail(ident)) is not None], record=False),
         })
         return row
 
@@ -249,6 +263,19 @@ class EngineGateway:
     def more_steps(self, person_id: str) -> list[str]:
         state = self.state(person_id)
         return person.more(state) if state.get('profile') else []
+
+    def region_choice(self, person_id: str, key: str | None = None, include: bool | None = None, every: bool | None = None) -> dict[str, Any]:
+        """Include one broker outside the person's region or set it back, or switch every region on or off. Unsent first
+        letters to brokers that no longer apply are set aside, as a skip does."""
+        def work() -> dict[str, Any]:
+            with storage.one_at_a_time():
+                state = storage.load()
+                if key is not None and key not in state['brokers']:
+                    raise Problem('No such broker.', status=404)
+                result = regions.choose(state, key, include, every)
+                storage.save(state)
+                return {**result, 'outside_region': regions.outside(state), **({'broker': state['brokers'][key]['name']} if key else {})}
+        return self.run(person_id, work)
 
     def skip_key(self, person_id: str, key: str, undo: bool = False) -> dict[str, Any]:
         """Skip (or put back) exactly one broker, as the core's skip does for a name: an unsent first letter to it is discarded."""

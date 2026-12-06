@@ -57,7 +57,7 @@ class SendingTests(FdbCase):
 
     def test_send_asks_for_the_server_of_a_provider_it_does_not_know(self):
         """Issue #44: "send" printed its help and stopped for any address outside the few providers it knows."""
-        person.set_profile(self.state, 'Avery Exampleton', 'avery@example.org', '', '', '', 'other')
+        person.set_profile(self.state, 'Avery Exampleton', 'avery@example.org', '', '', '', 'us_other')
         roster.import_registry(self.state, REGISTRY)
         tracker.prepare(self.state, 1)
         for typed, host in (('mail.example.org', ('mail.example.org', 587)), ('', None)):
@@ -81,7 +81,7 @@ class SendingTests(FdbCase):
         """Issue 52: Outlook.com, Hotmail and Live take only Microsoft's own sign-in, so every app password was refused
         and the tool blamed the password. It says so before asking for one, and points to the send page."""
         for address, typed in (('avery@hotmail.com', None), ('avery@example.org', 'smtp-mail.outlook.com')):  # or any address whose server is typed in as Microsoft's
-            person.set_profile(self.state, 'Avery Exampleton', address, '', '', '', 'other')
+            person.set_profile(self.state, 'Avery Exampleton', address, '', '', '', 'us_other')
             roster.import_registry(self.state, REGISTRY)
             tracker.prepare(self.state, 1)
             seen, server, no_wait = self.mail_server()
@@ -103,7 +103,7 @@ class SendingTests(FdbCase):
 
     def test_port_465_is_encrypted_from_the_first_byte(self):
         """Self-hosted mail often takes letters only on 465 (implicit TLS, SMTPS); FDB_SMTP_SSL=1 asks for it on any other port."""
-        person.set_profile(self.state, 'Avery Exampleton', 'avery@example.org', '', '', '', 'other')
+        person.set_profile(self.state, 'Avery Exampleton', 'avery@example.org', '', '', '', 'us_other')
         roster.import_registry(self.state, REGISTRY)
         tracker.prepare(self.state, 2)
         for settings, port in (({'FDB_SMTP_PORT': '465'}, 465), ({'FDB_SMTP_PORT': '2465', 'FDB_SMTP_SSL': '1'}, 2465)):
@@ -143,7 +143,7 @@ class SendingTests(FdbCase):
             self.assertEqual(tracker.send_all(self.state), [], 'nothing is sent twice')
 
     def test_a_connection_lost_half_way_never_causes_a_second_copy(self):
-        person.set_profile(self.state, 'Avery Exampleton', 'avery@gmail.com', '', '', '', 'other')
+        person.set_profile(self.state, 'Avery Exampleton', 'avery@gmail.com', '', '', '', 'us_other')
         roster.import_registry(self.state, REGISTRY)
         tracker.prepare(self.state, 5)
         seen, server, no_wait = self.mail_server(fail_after=2)
@@ -159,7 +159,7 @@ class SendingTests(FdbCase):
         self.assertEqual({m['To'] for m in again['messages']} & {m['To'] for m in seen['messages']}, set())
 
     def test_an_address_the_mail_server_refuses_is_a_bounce_and_the_rest_still_go(self):
-        person.set_profile(self.state, 'Avery Exampleton', 'avery@gmail.com', '', '', '', 'other')
+        person.set_profile(self.state, 'Avery Exampleton', 'avery@gmail.com', '', '', '', 'us_other')
         roster.import_registry(self.state, REGISTRY)
         made = tracker.prepare(self.state, 4)
         dead = self.state['brokers'][made[1]['broker']]['email']

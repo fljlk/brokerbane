@@ -5,7 +5,7 @@ import smtplib
 import sys
 from pathlib import Path
 
-from . import addresses, context, errors, formcheck, inbound, laws, outbound, pages, person, prompts, records, registry, replies, roster, storage, tracker
+from . import addresses, context, errors, formcheck, inbound, laws, outbound, pages, person, prompts, records, regions, registry, replies, roster, storage, tracker
 
 
 def pick_place(default):
@@ -146,6 +146,9 @@ def do_letters(state, limit=20, match=None, everything=False):
         roster.load_brokers(state)
     if match is None:
         match = prompts.ask('\nWrite to every broker, or only names containing a word? (Enter for every broker)')
+    swept = regions.sweep(state)
+    if swept:
+        print('\nSet aside ' + str(swept) + ' unsent letters to brokers that hold only people from elsewhere. To write to them anyway: "regions include NAME", or "regions every".')
     made = tracker.prepare(state, limit, match, everything=everything)
     if everything and made:
         print('\nYou asked for everything. A platform that gets one of these letters is asked to close your account and delete all of it. Download your data first: run "apps".')
@@ -268,6 +271,27 @@ def do_skip(state, text, undo):
         return print('Set aside, not sent: ' + (', '.join(done['set_aside']) or 'nothing was waiting to go for that request') + '.')
     names = done['brokers']
     print(('No longer skipping ' if undo else 'Skipping ') + str(len(names)) + ' brokers' + (': ' + ', '.join(names[:8]) + (' ...' if len(names) > 8 else '') if names else '.'))
+
+
+def do_regions(state, action='', text=''):
+    profile = person.need_profile(state)
+    if action in ('every', 'mine'):
+        regions.choose(state, every=action == 'every')
+    elif action in ('include', 'back'):
+        want = str(text).strip().lower()
+        if not want:
+            raise errors.Oops('Say which brokers: a word from their name.')
+        keys = [key for key, broker in state['brokers'].items() if want in broker['name'].lower() and not broker.get('same_as')]
+        for key in keys:
+            regions.choose(state, key, action == 'include')
+        print(('Included ' if action == 'include' else 'Set back ') + str(len(keys)) + ' brokers.')
+    chosen, place = regions.choices(state), laws.PLACES[profile['place']][0]
+    print('You live in: ' + place + '. Brokers outside your region, not written to or chased: ' + str(regions.outside(state)) + '.')
+    print('Every region: ' + ('on, so every broker is written to' if chosen.get('all') else 'off'))
+    for title, keys in (('Included by you', chosen.get('include') or []), ('Answered that they hold only people elsewhere', list(chosen.get('out') or {}))):
+        names = sorted(state['brokers'][key]['name'] for key in keys if key in state['brokers'])
+        if names:
+            print(title + ': ' + ', '.join(names[:12]) + (' ...' if len(names) > 12 else ''))
 
 
 def do_noid(state, ref):

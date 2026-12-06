@@ -1,16 +1,18 @@
 """The mailbox catalogue, finding unknown providers, XOAUTH2 and pinned certificates in the core, and the mailbox routes."""
+import base64
 import hashlib
 import imaplib
 import re
 import smtplib
 from pathlib import Path
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 from helpers import PROFILE, set_up_person
 from test_oauth import Clock, FakeMicrosoft, granted
 
-from brokerbane import mailboxes, oauth
+from brokerbane import graph, mailboxes, oauth
 from brokerbane.app import create_app
 from brokerbane.core import context, errors, inbound, outbound
 from brokerbane.errors import Problem
@@ -383,7 +385,35 @@ def connect_microsoft(client, services, avery):
     return fake, auth
 
 
-def test_microsoft_sign_in_through_the_routes_then_xoauth2_sending(client, services, avery, monkeypatch):
+def fake_graph(monkeypatch, answers=None):
+    """Microsoft Graph as the sending side sees it: /me answers (or refuses), sendMail keeps the decoded letter."""
+    seen = {'calls': [], 'sent': []}
+
+    def handler(request):
+        path = request.url.path.removeprefix('/v1.0')
+        seen['calls'].append((request.method, path, request.headers['authorization']))
+        if path in (answers or {}):
+            status, code = answers[path]
+            return httpx.Response(status, json={'error': {'code': code, 'message': 'refused by the fake'}})
+        if request.method == 'POST' and path == '/me/sendMail':
+            seen['sent'].append(base64.b64decode(request.content))
+            return httpx.Response(202)
+        if path == '/me':
+            return httpx.Response(200, json={'mail': at('outlook.com')})
+        return httpx.Response(200, json={'id': 'inbox-id'})
+
+    monkeypatch.setattr(graph, 'TRANSPORT', httpx.MockTransport(handler))
+    return seen
+
+
+def no_smtp(monkeypatch):
+    def refuse(*args, **kwargs):
+        raise AssertionError('Outlook.com goes through Graph, never SMTP')
+    monkeypatch.setattr(smtplib, 'SMTP', refuse)
+    monkeypatch.setattr(smtplib, 'SMTP_SSL', refuse)
+
+
+def test_microsoft_sign_in_through_the_routes_then_sending_through_graph(client, services, avery, monkeypatch):
     base = profile_with(services, avery, at('outlook.com'))
     fake, auth = connect_microsoft(client, services, avery)
     assert client.post(base + '/test', json={}, headers=H).json()['kind'] == 'setup', 'not connected: the core says why'
@@ -393,24 +423,39 @@ def test_microsoft_sign_in_through_the_routes_then_xoauth2_sending(client, servi
     fake.tokens.append(granted('access-token-9', 'refresh-token-9'))
     auth.poll(avery)
     assert client.get(base + '/oauth/status').json()['state'] == 'connected' and services.gateway.can_send(avery)
-    seen = {}
-    stand_in(monkeypatch, seen)
-    services.gateway.call_tool(avery, 'fdb_write_letters', {'limit': 1})
+    seen = fake_graph(monkeypatch)
+    no_smtp(monkeypatch)
+    letter = services.gateway.call_tool(avery, 'fdb_write_letters', {'limit': 1})['letters'][0]
     sent = services.gateway.call_tool(avery, 'fdb_send', {'limit': 1})
-    assert len(sent['sent']) == 1 and seen['auth'][0] == 'XOAUTH2' and 'access-token-9' in seen['auth'][1] and 'login' not in seen
+    assert len(sent['sent']) == 1 and len(seen['sent']) == 1
+    assert ('POST', '/me/sendMail', 'Bearer access-token-9') in seen['calls']
+    assert letter['ref'] in seen['sent'][0].decode('utf-8', 'replace')
     assert client.post(base + '/oauth/disconnect', headers=H).json()['state'] == 'none' and not services.gateway.can_send(avery)
 
 
-def test_microsoft_saying_smtp_is_disabled_is_put_in_plain_words(client, services, avery, monkeypatch):
+def test_graph_switched_off_for_the_mailbox_is_put_in_plain_words(client, services, avery, monkeypatch):
     base = profile_with(services, avery, at('outlook.com'))
     fake, auth = connect_microsoft(client, services, avery)
     client.post(base + '/oauth/start', json={}, headers=H)
     fake.tokens.append(granted())
     auth.poll(avery)
-    stand_in(monkeypatch, {}, fail=smtplib.SMTPAuthenticationError(535, b'5.7.139 Authentication unsuccessful, SmtpClientAuthentication is disabled for the Tenant.'))
+    fake_graph(monkeypatch, {'/me': (401, 'MailboxNotEnabledForRESTAPI')})
+    no_smtp(monkeypatch)
     result = client.post(base + '/test', json={}, headers=H).json()
-    assert result['kind'] == 'smtp_disabled' and 'by hand' in result['message'] and 'switched off' in result['message']
+    assert result['ok'] is False and result['kind'] == 'graph_off'
     assert 'access-token' not in str(result)
+
+
+def test_reading_not_approved_asks_to_connect_again_with_reading(client, services, avery, monkeypatch):
+    base = profile_with(services, avery, at('outlook.com'))
+    fake, auth = connect_microsoft(client, services, avery)
+    client.post(base + '/oauth/start', json={}, headers=H)
+    fake.tokens.append(granted())
+    auth.poll(avery)
+    fake_graph(monkeypatch, {'/me/mailFolders/inbox': (403, 'ErrorAccessDenied')})
+    result = client.post(base + '/test', json={'inbox': True}, headers=H).json()
+    assert result['ok'] is False and result['kind'] == 'no_reading' and 'reading' in result['message'].lower()
+    assert [(s['what'], s['ok']) for s in result['steps']] == [('sending', True), ('reading', False)]
 
 
 def test_sign_in_again_blocks_the_mailbox_with_a_plain_message(client, services, avery):

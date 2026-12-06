@@ -3,7 +3,7 @@
 import json
 import sys
 
-from . import VERSION, context, errors, formcheck, inbound, laws, pages, person, records, registry, replies, roster, storage, tracker
+from . import VERSION, context, errors, formcheck, inbound, laws, pages, person, records, regions, registry, replies, roster, storage, tracker
 
 
 TOOLS = [
@@ -69,8 +69,9 @@ def run_tool(name, args):
         if out['place'] == 'california':
             out['tell_the_person'] = person.DROP_TIP
     elif name == 'fdb_write_letters':
+        swept = regions.sweep(state)
         made = tracker.prepare(state, int(args.get('limit') or 20), args.get('match', ''))
-        out = {'written': len(made), 'letters': [{'ref': r['ref'], 'to': state['brokers'][r['broker']]['email'], 'broker': state['brokers'][r['broker']]['name'], 'subject': r['subject'], 'draft': r['draft']} for r in made],
+        out = {'written': len(made), **({'set_aside_outside_your_region': swept} if swept else {}), 'letters': [{'ref': r['ref'], 'to': state['brokers'][r['broker']]['email'], 'broker': state['brokers'][r['broker']]['name'], 'subject': r['subject'], 'draft': r['draft']} for r in made],
                'send_page': pages.write_send_page(state),
                'next': 'The person opens send_page in a browser and clicks one button per letter (free, no setup), then you call fdb_mark_sent. Or use fdb_send if an app password is set.'}
     elif name == 'fdb_forms':

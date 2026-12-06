@@ -8,7 +8,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 # No test may reach a registry, a mail server or a model: the engine falls back to its bundled list.
 for name in ('FDB_SMTP_PASS', 'BROKERBANE_LLM_API_KEY', 'BROKERBANE_PASSWORD', 'BROKERBANE_LLM_KIND',
-             'BROKERBANE_LLM_BASE_URL', 'BROKERBANE_LLM_MODEL', 'BROKERBANE_DATA', 'FDB_HOME'):
+             'BROKERBANE_LLM_BASE_URL', 'BROKERBANE_LLM_MODEL', 'BROKERBANE_DATA', 'FDB_HOME', 'BROKERBANE_CLASSIFIER_API_KEY',
+             *('BROKERBANE_CLASSIFIER_' + field.upper() for field in ('enabled', 'kind', 'base_url', 'model', 'mode',
+                                                                      'threshold', 'timeout', 'remote_ok'))):
     os.environ.pop(name, None)
 
 

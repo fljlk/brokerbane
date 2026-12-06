@@ -641,3 +641,18 @@ def test_export_plain_writes_the_v1_layout_after_asking(settings, tmp_path, monk
 def test_the_documented_key_derivation_settings_are_the_defaults():
     source = inspect.getsource(vault_module)
     assert 'KDF_N, KDF_R, KDF_P = 2 ** 17, 8, 1' in source and vault_module.VERSION == 2
+
+
+def test_the_classifier_key_is_a_vault_secret_and_the_environment_one_wins(tmp_path):
+    store = vault_module.SecretStore(tmp_path / 'secrets.json', env_classifier_key='env-classifier-key-1234')
+    store.unlock('a long test passphrase')
+    assert store.classifier_api_key() == 'env-classifier-key-1234' and store.classifier_key_source() == 'environment'
+    assert {'name': 'Reply classifier API key', 'variable': 'BROKERBANE_CLASSIFIER_API_KEY'} in store.environment_secrets()
+    assert 'env-classifier-key-1234' not in store.redact('key env-classifier-key-1234')
+    plain = vault_module.SecretStore(tmp_path / 'other.json')
+    plain.unlock('a long test passphrase')
+    plain.set_classifier_api_key('stored-classifier-key-5678')
+    assert plain.classifier_api_key() == 'stored-classifier-key-5678' and plain.classifier_key_source() == 'stored'
+    assert 'stored-classifier-key-5678' not in plain.redact('the key stored-classifier-key-5678')
+    plain.set_classifier_api_key(None)
+    assert plain.classifier_key_source() is None

@@ -265,7 +265,7 @@ class Pacing:
         if self.needs_sign_in(person_id, method):
             found.append({'kind': 'sign_in_again', 'title': 'Sign in to Microsoft again',
                           'body': 'Microsoft stopped accepting the saved sign-in for this mailbox, so no letter goes out from here until you sign in again.',
-                          'link': {'label': 'Sign in again in Settings', 'url': f'#/p/{person_id}/settings'}, 'until': None})
+                          'link': {'label': 'Sign in again in Settings', 'url': f'#/p/{person_id}/settings/mailbox'}, 'until': None})
         state = self.state(person_id, mailbox)
         if state['paused_until'] and moment < state['paused_until']:
             page = (provider or {}).get('unblock')

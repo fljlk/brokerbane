@@ -5,6 +5,10 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
+# The reply classifier's settings that the environment can set, each read from BROKERBANE_CLASSIFIER_<NAME>. Its API key
+# (BROKERBANE_CLASSIFIER_API_KEY) is read by the vault, like the model's key.
+CLASSIFIER_ENV = ('enabled', 'kind', 'base_url', 'model', 'mode', 'threshold', 'timeout', 'remote_ok')
+
 
 def _env(name: str) -> str | None:
     value = os.environ.get(name)
@@ -25,6 +29,7 @@ class Settings:
     llm_timeout: float = 120.0
     agent_step_limit: int = 24
     ms_client_id: str | None = None      # BROKERBANE_MS_CLIENT_ID: the Microsoft Entra app used to sign in to Outlook.com mailboxes
+    classifier_env: dict[str, str] = field(default_factory=dict)  # BROKERBANE_CLASSIFIER_*: the reply classifier link (classifier.py)
     scheduler_interval: float = 30.0
     secure_cookies: bool | None = None   # None: decide per request from the scheme
     env_locked: set[str] = field(default_factory=set)
@@ -49,6 +54,7 @@ class Settings:
             llm_timeout=float(_env('BROKERBANE_LLM_TIMEOUT') or 120),
             agent_step_limit=int(_env('BROKERBANE_AGENT_STEPS') or 24),
             ms_client_id=_env('BROKERBANE_MS_CLIENT_ID'),
+            classifier_env={field: value for field in CLASSIFIER_ENV if (value := _env('BROKERBANE_CLASSIFIER_' + field.upper()))},
             env_locked=locked,
             **values,
         )

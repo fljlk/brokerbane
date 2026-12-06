@@ -16,7 +16,7 @@ export async function render(ctx) {
   if (!store.instance.llm_configured) {
     replace(threadEl, panel('Connect a language model first', h('div', { class: 'stack-s' },
       h('p', null, 'The agent needs a model: a local one (Ollama, LM Studio) keeps your details on your network; a hosted one (OpenAI, Anthropic, OpenRouter and others) receives them.'),
-      link('Choose a model in Settings', `#/p/${personId}/settings`, { kind: 'primary' })), { lead: true }));
+      link('Choose a model in Settings', `#/p/${personId}/settings/model`, { kind: 'primary' })), { lead: true }));
   }
 
   const loadApprovals = () => approvals(ctx, approvalsEl);
