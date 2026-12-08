@@ -15,6 +15,8 @@ import sys
 
 from . import __version__
 
+SHUTDOWN_WAIT = 5  # seconds a stop waits for open connections before closing them
+
 
 def _serve(args: argparse.Namespace) -> int:
     import uvicorn
@@ -24,8 +26,11 @@ def _serve(args: argparse.Namespace) -> int:
 
     settings = Settings.from_env(data_dir=args.data, port=args.port, host=args.host)
     app = create_app(settings)
+    # A dashboard tab keeps the live updates stream open for as long as it is open, so a stop waits only this long for
+    # connections to close: a service manager (StartOS, systemd, Docker) otherwise kills the process when its own wait runs out.
     uvicorn.run(app, host=settings.host, port=settings.port, log_level=args.log_level, proxy_headers=True,
-                forwarded_allow_ips=os.environ.get('BROKERBANE_TRUSTED_PROXIES', '127.0.0.1'))
+                forwarded_allow_ips=os.environ.get('BROKERBANE_TRUSTED_PROXIES', '127.0.0.1'),
+                timeout_graceful_shutdown=SHUTDOWN_WAIT)
     return 0
 
 

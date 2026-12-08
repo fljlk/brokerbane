@@ -34,3 +34,17 @@ def test_mcp_initialize_for_a_person(tmp_path, capsys, monkeypatch):
     assert main(['--data', str(tmp_path / 'd'), 'mcp']) == 0
     reply = json.loads(capsys.readouterr().out.strip().splitlines()[0])
     assert reply['result']['serverInfo']['name'] == 'brokerbane'
+
+
+def test_serve_stops_without_waiting_on_open_dashboards(tmp_path, monkeypatch):
+    """A dashboard tab holds the live updates stream open: a stop closes it after a few seconds instead of waiting until
+    the service manager kills the process."""
+    import uvicorn
+
+    from brokerbane import cli
+
+    seen = {}
+    monkeypatch.setattr(uvicorn, 'run', lambda app, **options: seen.update(options))
+    assert main(['--data', str(tmp_path / 'd'), 'serve', '--port', '8099']) == 0
+    assert seen['timeout_graceful_shutdown'] == cli.SHUTDOWN_WAIT <= 10
+    assert seen['port'] == 8099

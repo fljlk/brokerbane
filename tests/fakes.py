@@ -24,9 +24,11 @@ class ScriptedProvider:
     def __init__(self, script: list[Any] | None = None):
         self.script = list(script or [])
         self.seen: list[list[dict[str, Any]]] = []
+        self.budgets: list[int] = []
 
     async def complete(self, messages, tools, *, max_tokens: int = 2048) -> Completion:
         self.seen.append(messages)
+        self.budgets.append(max_tokens)
         if not self.script:
             return say('Done.')
         step = self.script.pop(0)

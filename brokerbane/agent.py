@@ -23,6 +23,14 @@ from .errors import Problem, VaultLocked
 from .llm import ProviderError
 
 MODEL_RESULT_LIMIT = 12_000
+# Room for one reply. A model that reasons before it answers spends part of it on reasoning the person never sees, and
+# after a long tool result that can be all of it: such a reply comes back empty and cut off, and is asked again once
+# with more room.
+REPLY_TOKENS = 8192
+RETRY_TOKENS = 16_000
+CUT_OFF = ('length', 'max_tokens')
+NO_ROOM = ('The model ran out of room before answering: it spent its whole reply on reasoning. Ask again, or choose '
+           'a model that does not reason first in Settings, then Model.')
 ACTIVE = ('running', 'waiting_approval', 'waiting_unlock')
 
 SYSTEM_PROMPT = """You are brokerbane's agent. You help one person make data brokers delete their personal information, \
@@ -211,6 +219,8 @@ class Agent:
         out: list[dict[str, Any]] = [{'role': 'system', 'content': self._system(run['person_id'])}]
         for message in self.messages(run['conversation_id']):
             if message['role'] == 'assistant':
+                if not message['content'] and not message['tool_calls']:
+                    continue  # an empty reply (a model cut off before answering) says nothing, and some providers refuse it
                 item: dict[str, Any] = {'role': 'assistant', 'content': message['content']}
                 if message['tool_calls']:
                     item['tool_calls'] = message['tool_calls']
@@ -298,10 +308,19 @@ class Agent:
                     return self.run(run_id)
                 provider = self.s.make_provider(config)
             try:
-                completion = await provider.complete(self._model_messages(run), specs)
+                completion = await provider.complete(self._model_messages(run), specs, max_tokens=REPLY_TOKENS)
             except ProviderError as problem:
                 self._set_run(run_id, 'failed', 'The model could not answer (' + problem.kind + '): ' + self.s.vault.redact(problem.message))
                 return self.run(run_id)
+            if not completion.text and not completion.tool_calls:
+                if completion.stop_reason in CUT_OFF:
+                    try:
+                        completion = await provider.complete(self._model_messages(run), specs, max_tokens=RETRY_TOKENS)
+                    except ProviderError:
+                        pass  # a model that allows less room says so; the person is told it ran out below
+                if not completion.text and not completion.tool_calls:
+                    self._set_run(run_id, 'failed', NO_ROOM if completion.stop_reason in CUT_OFF else 'The model sent back an empty answer. Ask again.')
+                    return self.run(run_id)
             calls = [{'id': call.id, 'type': 'function', 'function': {'name': call.name, 'arguments':
                       call.raw_arguments if call.parse_error and call.raw_arguments is not None else json.dumps(call.arguments, ensure_ascii=False)}}
                      for call in completion.tool_calls]

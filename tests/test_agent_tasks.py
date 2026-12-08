@@ -6,9 +6,10 @@ from fakes import ScriptedProvider, call, say, timeout, use
 from helpers import PROFILE, REGISTRY
 
 from brokerbane import tools
-from brokerbane.agent import SYSTEM_PROMPT
+from brokerbane.agent import NO_ROOM, REPLY_TOKENS, RETRY_TOKENS, SYSTEM_PROMPT
 from brokerbane.core import roster, storage
 from brokerbane.errors import Problem
+from brokerbane.llm import Completion
 from brokerbane.services import Services
 from brokerbane.tasks import next_time, validate_schedule
 
@@ -381,3 +382,65 @@ def test_routine_offer_only_after_profile_and_until_answered(make):
     assert s.tasks.routine_offer(pid) is True
     s.db.set_setting('routine_offer_dismissed:' + pid, True)
     assert s.tasks.routine_offer(pid) is False
+
+
+# a model cut off before it answers
+
+def cut_off():
+    return Completion(text=None, tool_calls=[], stop_reason='length')
+
+
+def test_a_reply_cut_off_empty_is_asked_again_with_more_room(make):
+    s = make([use(call('fdb_status')), cut_off(), say('You have 0 requests so far.')])
+    pid = ready(s)
+    conversation = s.agent.create_conversation(pid)
+
+    async def go():
+        r = s.agent.send(pid, conversation['id'], 'How is it going?', wait=True)
+        return await s.agent.drive(r['id'])
+    result = run(go())
+    assert result['status'] == 'done'
+    assert s.provider.budgets == [REPLY_TOKENS, REPLY_TOKENS, RETRY_TOKENS]
+    assistant = [m for m in s.agent.messages(conversation['id']) if m['role'] == 'assistant']
+    assert [m['content'] for m in assistant] == [None, 'You have 0 requests so far.'] and assistant[0]['tool_calls']
+
+
+def test_a_model_that_never_finds_room_says_so(make):
+    s = make([use(call('fdb_status')), cut_off(), cut_off()])
+    pid = ready(s)
+    conversation = s.agent.create_conversation(pid)
+
+    async def go():
+        r = s.agent.send(pid, conversation['id'], 'How is it going?', wait=True)
+        return await s.agent.drive(r['id'])
+    result = run(go())
+    assert result['status'] == 'failed' and result['error'] == NO_ROOM
+    assert s.agent._active_run(conversation['id']) is None  # the person can ask again
+
+
+def test_an_empty_answer_is_not_done(make):
+    s = make([Completion(text=None, tool_calls=[], stop_reason='stop')])
+    pid = ready(s)
+    conversation = s.agent.create_conversation(pid)
+
+    async def go():
+        r = s.agent.send(pid, conversation['id'], 'Hello', wait=True)
+        return await s.agent.drive(r['id'])
+    result = run(go())
+    assert result['status'] == 'failed' and 'empty answer' in result['error']
+    assert s.provider.budgets == [REPLY_TOKENS]  # not cut off, so not asked again
+
+
+def test_empty_replies_kept_from_before_are_not_sent_to_the_model(make):
+    s = make([say('Hello again.')])
+    pid = ready(s)
+    conversation = s.agent.create_conversation(pid)
+    s.agent._add_message(conversation['id'], None, 'user', 'Hello')
+    s.agent._add_message(conversation['id'], None, 'assistant', None)
+
+    async def go():
+        r = s.agent.send(pid, conversation['id'], 'Are you there?', wait=True)
+        return await s.agent.drive(r['id'])
+    assert run(go())['status'] == 'done'
+    sent = s.provider.seen[0]
+    assert [m['role'] for m in sent] == ['system', 'user', 'user']
